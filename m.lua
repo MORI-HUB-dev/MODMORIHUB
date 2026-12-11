@@ -6996,7 +6996,7 @@ MortarPitchWeight = 0.3
 local StackDeviceInfo = {
                   {
         UI = AliasMap.Title,
-        Text = "V9 @MODMORIHUB"
+        Text = "@MODMORIHUB"
       },
 }
 
@@ -7316,7 +7316,7 @@ end
       local StackCombat = {
                                     {
   UI = AliasMap.Title,
-  Text = "➜ EXTRA FEATURE MENU"
+  Text = "EXTRA FEATURE MENU"
 },
         { Key = "ModMenu_Ipad_Ex", UI = AliasMap.TitleSwitcher, Text = "▶ iPad View [ IPAD VIEW ]", ExpandIndex = 0, GetFunc = function() return _G.X3.XthrlenConfig.IpadView end, SetFunc = function(c,v) _G.X3.XthrlenConfig.IpadView = v return true end },
         { Key = "ModMenu_Ipad_FOV", UI = AliasMap.Slider, Text = "   FOV [ FOV ]", ExpandHandle = "ModMenu_Ipad_Ex", MinValue = 1, MaxValue = 100, min = 1, max = 100, GetFunc = function() return (_G.X3.XthrlenState.CustomTextData.IpadViewFOV or 120) - 90 end, SetFunc = function(c,v) _G.X3.XthrlenState.CustomTextData.IpadViewFOV = 90 + v return true end },
@@ -7355,7 +7355,7 @@ end
 
 SettingPageDefine.ModMenu = {
     Key = "ModMenu",
-    Text = "V9 @MODMORIHUB",
+    Text = "@MODMORIHUB",
     UIKey = "Setting_Page_Privacy",
     Category = {
         { Key = "Cat_Wallhack", Text = "WALLHACK", Stack = StackWallhack },
@@ -7363,7 +7363,7 @@ SettingPageDefine.ModMenu = {
         { Key = "Cat_AimbotV2", Text = "AIMTOUCH", Stack = StackAimbotV2 },
         { Key = "Cat_ESP", Text = "ESP", Stack = StackESP },
         { Key = "Cat_Skin", Text = "SKIN", Stack = StackSkin },
-        { Key = "Cat_Lain", Text = "➜ FEATURES", Stack = StackFiturLain }
+        { Key = "Cat_Lain", Text = "FEATURES", Stack = StackFiturLain }
     }
 }
 
