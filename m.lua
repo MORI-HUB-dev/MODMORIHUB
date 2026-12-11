@@ -7194,7 +7194,7 @@ end
   UI = AliasMap.Title,
   Text = "AIMBOT V2 MENU"
 },
-        { Key = "ModMenu_AT_Ex", UI = AliasMap.TitleSwitcher, Text = "Enable Aimbot Roy & Custom", ExpandIndex = 0, GetFunc = function() return _G.X3.XthrlenConfig.AimTouchEnable end, SetFunc = function(c,v) _G.X3.XthrlenConfig.AimTouchEnable = v return true end },
+        { Key = "ModMenu_AT_Ex", UI = AliasMap.TitleSwitcher, Text = "Enable Aimbot MORI & Custom", ExpandIndex = 0, GetFunc = function() return _G.X3.XthrlenConfig.AimTouchEnable end, SetFunc = function(c,v) _G.X3.XthrlenConfig.AimTouchEnable = v return true end },
 
         { Key = "ModMenu_AT_Hip_Ex", UI = AliasMap.TitleSwitcher, Text = "Hipfire Aimbot", ExpandHandle = "ModMenu_AT_Ex", ExpandIndex = 0, GetFunc = function() return _G.X3.XthrlenConfig.AimTouchHipfire end, SetFunc = function(c,v) _G.X3.XthrlenConfig.AimTouchHipfire = v return true end },
         { Key = "ModMenu_AT_Hip_IgKnock", UI = AliasMap.Switcher, Text = "      Ignore Knocked", ExpandHandle = "ModMenu_AT_Hip_Ex", GetFunc = function() return _G.X3.XthrlenConfig.AimTouchHipIgKnock end, SetFunc = function(c,v) _G.X3.XthrlenConfig.AimTouchHipIgKnock = v return true end },
