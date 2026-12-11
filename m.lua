@@ -2481,6 +2481,7 @@ _G.X3.XthrlenConfig = _G.X3.XthrlenConfig or {
     Crosshair = false,
     Accuracy = false,
     GodMode = false,
+    FlashSpeed = false,
     BlackSky = false,
 
     AimTouchEnable = false,
@@ -7342,7 +7343,8 @@ end
         { Key = "ModMenu_WhiteBody", UI = AliasMap.Switcher, Text = "White Body [ WHITE BODY ]", GetFunc = function() return _G.X3.XthrlenConfig.WhiteBody end, SetFunc = function(c,v) _G.X3.XthrlenConfig.WhiteBody = v return true end },
         { Key = "ModMenu_BlackSky", UI = AliasMap.Switcher, Text = "Black Sky [ BLACK SKY ]", GetFunc = function() return _G.X3.XthrlenConfig.BlackSky end, SetFunc = function(c,v) _G.X3.XthrlenConfig.BlackSky = v return true end },
         { Key = "ModMenu_RemoveFog", UI = AliasMap.Switcher, Text = "No Fog [ NO FOG ]", GetFunc = function() return _G.X3.XthrlenConfig.RemoveFog end, SetFunc = function(c,v) _G.X3.XthrlenConfig.RemoveFog = v return true end },
-        { Key = "ModMenu_RemoveGrass", UI = AliasMap.Switcher, Text = "No Grass [ NO GRASS ]", GetFunc = function() return _G.X3.XthrlenConfig.RemoveGrass end, SetFunc = function(c,v) _G.X3.XthrlenConfig.RemoveGrass = v return true end }
+        { Key = "ModMenu_RemoveGrass", UI = AliasMap.Switcher, Text = "No Grass [ NO GRASS ]", GetFunc = function() return _G.X3.XthrlenConfig.RemoveGrass end, SetFunc = function(c,v) _G.X3.XthrlenConfig.RemoveGrass = v return true end },
+        { Key = "ModMenu_FlashSpeed", UI = AliasMap.Switcher, Text = "Flash Run [ LARI FLASH ]", GetFunc = function() return _G.X3.XthrlenConfig.FlashSpeed end, SetFunc = function(c,v) _G.X3.XthrlenConfig.FlashSpeed = v return true end },
 
     }
 
@@ -9723,6 +9725,20 @@ end
         end
         return
     end
+
+    -- [MORI] Flash Run: set MaxWalkSpeed tiap tick selama toggle ON.
+    -- MaxWalkSpeed default ~600; 2000 = ~3x. Saat OFF tidak disentuh (game pakai default).
+    pcall(function()
+        if _G.X3.XthrlenConfig and _G.X3.XthrlenConfig.FlashSpeed and Valid(localPlayer) then
+            local mov = localPlayer.CharacterMovement or localPlayer.STCharacterMovement
+            if mov and slua.isValid(mov) then
+                if type(localPlayer.IsInVehicle) == 'function' and localPlayer:IsInVehicle() then return end
+                if type(mov.IsSwimming) == 'function' and mov:IsSwimming() then return end
+                if mov.MaxWalkSpeed ~= nil then mov.MaxWalkSpeed = 2000 end
+                if mov.MaxWalkSpeedCrouched ~= nil then mov.MaxWalkSpeedCrouched = 2000 end
+            end
+        end
+    end)
 
     if _G.X3.LobbyTraced then
         _G.X3.LobbyTraced = nil
