@@ -2930,7 +2930,7 @@ function _G.X3.BuildX3HWIDMenu(stack, AliasMap)
     table.insert(stack, {
     Key = "ModMenu_FakeHWID_Ex",
     UI = AliasMap.TitleSwitcher or "TitleSwitcher",
-    Text = "★ FAKE HWID + IP + FIREBASE + XID ★ [ FAKE DEVICE IDENTITY ] (+ UDP BOOST)",
+    Text = "FAKE HWID + IP + FIREBASE + XID [ FAKE DEVICE IDENTITY ] (+ UDP BOOST)",
         ExpandIndex = 0,
         GetFunc = function() return _G.X3.XthrlenConfig.FakeHWID end,
         SetFunc = function(c, v)
@@ -6996,7 +6996,7 @@ MortarPitchWeight = 0.3
 local StackDeviceInfo = {
                   {
         UI = AliasMap.Title,
-        Text = "★ V9 @MODMORIHUB ★"
+        Text = "V9 @MODMORIHUB"
       },
 }
 
@@ -7024,7 +7024,7 @@ end
             local StackESP = {
                                       {
     UI = AliasMap.Title,
-    Text = "☆ ESP MENU ☆"
+    Text = "ESP MENU"
   },
 { Key = "ModMenu_EspEnemyCount", UI = AliasMap.TitleSwitcher, Text = "ESP ENEMY COUNT V1", ExpandIndex = 0,
         GetFunc = function() return _G.X3.XthrlenConfig.EspEnemyCount end,
@@ -7086,7 +7086,7 @@ end
   local StackAimbot = {
             {
   UI = AliasMap.Title,
-  Text = "★ AIMBOT MENU ★"
+  Text = "AIMBOT MENU"
 },
       { Key = "ModMenu_BT", UI = AliasMap.TitleSwitcher, Text = "Bullet Track", ExpandIndex = 0,
                 GetFunc = function() return _G.X3.XthrlenConfig.BulletTrack end,
@@ -7139,7 +7139,7 @@ end
   local StackAimbot = {
             {
   UI = AliasMap.Title,
-  Text = "★ AIMBOT MENU ★"
+  Text = "AIMBOT MENU"
 },
       { Key = "ModMenu_BT", UI = AliasMap.TitleSwitcher, Text = "Bullet Track", ExpandIndex = 0,
             GetFunc = function() return _G.X3.XthrlenConfig.BulletTrack end,
@@ -7192,7 +7192,7 @@ end
       local StackAimbotV2 = {
                                     {
   UI = AliasMap.Title,
-  Text = "✧ AIMBOT V2 MENU ✧"
+  Text = "AIMBOT V2 MENU"
 },
         { Key = "ModMenu_AT_Ex", UI = AliasMap.TitleSwitcher, Text = "Enable Aimbot Roy & Custom", ExpandIndex = 0, GetFunc = function() return _G.X3.XthrlenConfig.AimTouchEnable end, SetFunc = function(c,v) _G.X3.XthrlenConfig.AimTouchEnable = v return true end },
 
@@ -7246,7 +7246,7 @@ end
     }
 
     local StackSkin = {
-    { UI = AliasMap.Title, Text = "✦ SKIN MENU ✦" },
+    { UI = AliasMap.Title, Text = "SKIN MENU" },
     { Key = "ModMenu_ModSkin", UI = AliasMap.TitleSwitcher, Text = "▶ UNLOCK SKIN [ UNLOCK ALL SKINS ]", ExpandIndex = 0, GetFunc = function() return _G.X3.XthrlenConfig.ModSkin end, SetFunc = function(c,v)
             _G.X3.XthrlenConfig.ModSkin = v
             _G.X3.XthrlenConfig.SkinUnlockAll = v and true or false
@@ -7355,14 +7355,14 @@ end
 
 SettingPageDefine.ModMenu = {
     Key = "ModMenu",
-    Text = "★ V9 @MODMORIHUB  ★",
+    Text = "V9 @MODMORIHUB",
     UIKey = "Setting_Page_Privacy",
     Category = {
-        { Key = "Cat_Wallhack", Text = "☆ WALLHACK ☆", Stack = StackWallhack },
-        { Key = "Cat_Aimbot", Text = "★ MAGIC ★", Stack = StackAimbot },
-        { Key = "Cat_AimbotV2", Text = "✧ AIMTOUCH ✧", Stack = StackAimbotV2 },
-        { Key = "Cat_ESP", Text = "✦ ESP ✦", Stack = StackESP },
-        { Key = "Cat_Skin", Text = "❖ SKIN ❖", Stack = StackSkin },
+        { Key = "Cat_Wallhack", Text = "WALLHACK", Stack = StackWallhack },
+        { Key = "Cat_Aimbot", Text = "MAGIC", Stack = StackAimbot },
+        { Key = "Cat_AimbotV2", Text = "AIMTOUCH", Stack = StackAimbotV2 },
+        { Key = "Cat_ESP", Text = "ESP", Stack = StackESP },
+        { Key = "Cat_Skin", Text = "SKIN", Stack = StackSkin },
         { Key = "Cat_Lain", Text = "➜ FEATURES", Stack = StackFiturLain }
     }
 }
