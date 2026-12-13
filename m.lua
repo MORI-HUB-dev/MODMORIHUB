@@ -1,4 +1,4 @@
--- MORI HUB v11: lapisan obfuscation string (decoder) + recoil tahap 3 + Flash tahap 2
+-- MORI HUB v12: lapisan obfuscation string (decoder) + recoil tahap 4 + Flash tahap 3
 local function _mD(s)
   local _k = {90,60,167,25,227,66,150,109}
   local _t = {}
@@ -2475,7 +2475,7 @@ _G.X3.XthrlenConfig = _G.X3.XthrlenConfig or {
     CustomVRecoil = false,
     NoRecoil = false,
     LessShake = false,
-    FlashTestEnable = false, FlashDashPower = 900, FlashK2Dist = 100,
+    FlashTestEnable = false, FlashDashPower = 1500, FlashK2Dist = 300,
     RemoveGrass = false,
     RemoveFog = false,
     WhiteBody = false,
@@ -6955,7 +6955,7 @@ end
 
 
 
--- [TEST] Flash training v11: dash Launch/Velocity berulang, K2 vonis.
+-- [TEST] Flash training v12: dash diperkuat 0,6dtk + friksi nol, K2 300cm.
 -- Eksekusi ditunda hitung mundur 3 detik (tutup Settings dulu).
 -- Teks hasil SATU blok sesudah +1 detik, jarak baris lebar, supaya
 -- tidak tumpang tindih seperti screenshot v10.
@@ -7124,14 +7124,40 @@ local function _flashExecDash()
     local left = _flashCooldownLeft()
     if left > 0 then _flashFail("Dash", string.format("cooldown sisa %.1f detik", left)) return end
     _G.X3.FlashTestLastAt = os.clock()
-    local power = math.max(300, math.min(1200, _G.X3.XthrlenConfig.FlashDashPower or 900))
+    local power = math.max(300, math.min(2500, _G.X3.XthrlenConfig.FlashDashPower or 1500))
     local pos0 = _flashPos(lp)
     local vel0 = nil
     pcall(function() vel0 = move.Velocity end)
     -- Jalur utama LaunchCharacter bila terekspos; fallback Velocity
-    -- ditulis berulang 8x tiap 0,05 detik: sekali tulis dibuang
-    -- friksi CMC (bukti screenshot v10, geser total ~2cm).
+    -- ditulis berulang 13x tiap 0,05 detik selama 0,6 detik.
+    -- v11 (8x/0,35dtk power 900) hanya geser total 29cm: friksi
+    -- CMC masih membuang dorongan. Selama dash field friksi/
+    -- pengereman ditulis kecil lalu dipulihkan; field ini tidak
+    -- ada di Lua resmi pak, hanya string native libUE4, jadi
+    -- tulis dijaga cek tipe number dan yang berhasil dilaporkan.
     local jalur, ok, err, writes = nil, true, nil, 0
+    local friksiAsli, friksiDitulis = {}, {}
+    for _, fname in ipairs({"GroundFriction", "BrakingDecelerationWalking", "BrakingFrictionFactor"}) do
+        local fv = nil
+        local fok = pcall(function() fv = move[fname] end)
+        if fok and type(fv) == "number" then
+            friksiAsli[fname] = fv
+            local wok = pcall(function() move[fname] = 0 end)
+            if wok then friksiDitulis[#friksiDitulis + 1] = fname end
+        end
+    end
+    pcall(function() move:SetMovementMode(3, 0) end)
+    local function pulihkanGerak()
+        local lp2 = _flashChar()
+        if not lp2 then return end
+        local mv = nil
+        pcall(function() mv = lp2.STCharacterMovement end)
+        if not (mv and slua.isValid(mv)) then return end
+        for fname, fv in pairs(friksiAsli) do
+            pcall(function() mv[fname] = fv end)
+        end
+        pcall(function() mv:SetMovementMode(1, 0) end)
+    end
     if _flashField(lp, "LaunchCharacter") == "function" then
         jalur = "LaunchCharacter"
         local ret
@@ -7158,10 +7184,16 @@ local function _flashExecDash()
             if wok then writes = writes + 1 else ok, err = false, werr end
         end
         writeVel()
-        for i = 1, 7 do
+        for i = 1, 12 do
             _flashAfter(i * 0.05, writeVel)
         end
     end
+    local posSesaat = nil
+    _flashAfter(0.65, function()
+        pulihkanGerak()
+        local lp2 = _flashChar()
+        if lp2 then posSesaat = _flashPos(lp2) end
+    end)
     local vel1 = nil
     pcall(function() vel1 = move.Velocity end)
     -- Satu blok hasil sesudah +1 detik: tidak tumpang tindih.
@@ -7171,15 +7203,23 @@ local function _flashExecDash()
         local pos2 = _flashPos(lp2)
         local vel2 = nil
         pcall(function() vel2 = lp2.STCharacterMovement.Velocity end)
+        local geserTotal = _flashDist(pos0, pos2)
+        local vonis
+        if geserTotal >= 200 then vonis = "vonis: Dash bergerak"
+        elseif geserTotal >= 50 then vonis = "vonis: Dash kecil"
+        else vonis = "vonis: Dash jalur mati" end
         _flashShowLines(lp2, pc2, {
             "[TEST] Dash power=" .. tostring(power),
             "jalur=" .. tostring(jalur) .. " tulis=" .. tostring(writes) .. "x",
             "ok=" .. tostring(ok) .. (ok and "" or (" err=" .. tostring(err))),
+            "friksi=" .. (#friksiDitulis > 0 and table.concat(friksiDitulis, ",") or "tidak ada"),
             "Vel sebelum=" .. _fmtVec(vel0),
             "Vel sesudah=" .. _fmtVec(vel1),
             "Pos sebelum=" .. _fmtVec(pos0),
             "Pos +1dtk=" .. _fmtVec(pos2),
-            string.format("Geser total=%.0fcm", _flashDist(pos0, pos2)),
+            string.format("Geser sesaat=%.0fcm", _flashDist(pos0, posSesaat)),
+            string.format("Geser total=%.0fcm", geserTotal),
+            vonis,
         }, 15.0, 1.7)
     end)
 end
@@ -7194,7 +7234,7 @@ local function _flashExecK2()
     local left = _flashCooldownLeft()
     if left > 0 then _flashFail("Flash K2", string.format("cooldown sisa %.1f detik", left)) return end
     _G.X3.FlashTestLastAt = os.clock()
-    local dist = math.max(100, math.min(300, _G.X3.XthrlenConfig.FlashK2Dist or 100))
+    local dist = math.max(100, math.min(300, _G.X3.XthrlenConfig.FlashK2Dist or 300))
     -- Varian resmi persis HandleDetachedFromVehicle:
     -- sweep=false, hit=nil, teleport=true.
     local ok, ret = pcall(function()
@@ -7261,9 +7301,10 @@ end
 _G.X3.FlashTestProbe = function() _flashSchedule("Probe", _flashExecProbe) end
 _G.X3.FlashTestDash = function() _flashSchedule("Dash", _flashExecDash) end
 _G.X3.FlashTestK2 = function() _flashSchedule("Flash K2", _flashExecK2) end
--- Kompensasi pitch No Recoil tahap 3: maks 2,8 derajat/detik pada
--- slider V 100 (v10: 8,0, turun terus kata user). Default slider
--- V 50 = 1,4 derajat/detik. Hanya saat benar-benar menembak;
+-- Kompensasi pitch No Recoil tahap 4: maks 5,0 derajat/detik pada
+-- slider V 100 (v10: 6,0 turun terus; v11: 1,4 naik lagi kata
+-- user). Default slider V 60 = 3,0 derajat/detik. Hanya saat
+-- benar-benar menembak;
 -- berhenti seketika saat lepas, dan supresi sampai tembakan
 -- berhenti bila ADS berhenti di tengah tembakan.
 -- Dilewati bila AimTouch aktif supaya tidak dobel pull-down-nya.
@@ -7299,12 +7340,12 @@ _G.X3.NoRecoilPitchTick = function()
         _G.X3.NoRecoilPitchAdsWas = ads
         if _G.X3.NoRecoilPitchSuppress then return end
         local d = _G.X3.XthrlenState.CustomTextData or {}
-        local vf = math.max(0.05, math.min(0.3, d.VRecoil or 0.175))
+        local vf = math.max(0.05, math.min(0.3, d.VRecoil or 0.15))
         local pct = (0.3 - vf) / 0.25
         if pct <= 0 then return end
         local rot = pc:GetControlRotation()
         if not rot then return end
-        local pitch = math.max(-80, (rot.Pitch or 0) - pct * 2.8 * dt)
+        local pitch = math.max(-80, (rot.Pitch or 0) - pct * 5.0 * dt)
         pc:SetControlRotation({ Pitch = pitch, Yaw = rot.Yaw or 0, Roll = rot.Roll or 0 }, "AimTouch")
     end)
 end
@@ -7314,7 +7355,7 @@ function _G.X3.InitModMenuTab()
     if _G.X3.ModMenuInitialized and _G.X3.ModMenuBuiltStamp == _G.X3.BuildStamp then return true end
 
     _G.X3.XthrlenState.CustomTextData = _G.X3.XthrlenState.CustomTextData or {
-        OuterSpeed = 10, InnerSpeed = 10, OuterRecoil = 0, HRecoil = 0.1125, VRecoil = 0.175, MagicHead = 1.0, MagicBody = 1.0, MagicLegs = 1.0, IpadViewFOV = 120,
+        OuterSpeed = 10, InnerSpeed = 10, OuterRecoil = 0, HRecoil = 0.1125, VRecoil = 0.15, MagicHead = 1.0, MagicBody = 1.0, MagicLegs = 1.0, IpadViewFOV = 120,
         AimTouchHipPrio = 1, AimTouchHipBone = 1, AimTouchHipCond = 1, AimTouchHipSpeed = 50, AimTouchHipFOV = 30, AimTouchHipDist = 250,
         AimTouchSGPrio = 1, AimTouchSGBone = 2, AimTouchSGCond = 1, AimTouchSGSpeed = 80, AimTouchSGFOV = 40, AimTouchSGDist = 30,
         AimTouchScopePrio = 1, AimTouchScopeBone = 2, AimTouchScopeCond = 1, AimTouchScopeSpeed = 40, AimTouchScopeFOV = 20, AimTouchScopeDist = 300, AimTouchScopePred = 0, AimTouchScopeRecoil = 0,
@@ -7490,13 +7531,13 @@ end
             { Key = "ModMenu_Magic_Pelvis", UI = AliasMap.Slider, Text = _mD("\167\158\016\133\074\103\236\217\206\187\026\151\015\119\212\170\154\109\230\076\044\133\220\173"), ExpandHandle = "ModMenu_Magic_Ex", MinValue = 0, MaxValue = 100, min = 0, max = 100, GetFunc = function() return math.floor(((_G.X3.XthrlenState.CustomTextData.MagicPelvis or 1.0) / 5.0) * 100 + 0.5) end, SetFunc = function(c,v) _G.X3.XthrlenState.CustomTextData.MagicPelvis = (v / 100.0) * 5.0 return true end },
             { Key = "ModMenu_Magic_Legs", UI = AliasMap.Slider, Text = _mD("\167\158\016\133\074\103\232\217\201\184\209\076\031\125\212\156\151\109\238\090\039\128"), ExpandHandle = "ModMenu_Magic_Ex", MinValue = 0, MaxValue = 100, min = 0, max = 100, GetFunc = function() return math.floor(((_G.X3.XthrlenState.CustomTextData.MagicLegs or 1.0) / 5.0) * 100 + 0.5) end, SetFunc = function(c,v) _G.X3.XthrlenState.CustomTextData.MagicLegs = (v / 100.0) * 5.0 return true end },
 
-            { Key = "ModMenu_NoRecoil", UI = AliasMap.Switcher, Text = _mD("\168\172\201\110\076\170\011\221\206\101\217\101\091\187\205"), GetFunc = function() return _G.X3.XthrlenConfig.NoRecoil or false end, SetFunc = function(c,v) _G.X3.XthrlenConfig.NoRecoil = v if v then local d = _G.X3.XthrlenState.CustomTextData or {} local hf = math.max(0.05, math.min(0.3, d.HRecoil or 0.1125)) local vf = math.max(0.05, math.min(0.3, d.VRecoil or 0.175)) Notify(string.format("No Recoil ON slider H=%d V=%d factor=%.3f/%.3f pitch=%.2fdeg/s", math.floor(((0.3 - hf) / 0.25) * 100 + 0.5), math.floor(((0.3 - vf) / 0.25) * 100 + 0.5), hf, vf, ((0.3 - vf) / 0.25) * 2.8)) end return true end },
+            { Key = "ModMenu_NoRecoil", UI = AliasMap.Switcher, Text = _mD("\168\172\201\110\076\170\011\221\206\101\217\101\091\187\205"), GetFunc = function() return _G.X3.XthrlenConfig.NoRecoil or false end, SetFunc = function(c,v) _G.X3.XthrlenConfig.NoRecoil = v if v then local d = _G.X3.XthrlenState.CustomTextData or {} local hf = math.max(0.05, math.min(0.3, d.HRecoil or 0.1125)) local vf = math.max(0.05, math.min(0.3, d.VRecoil or 0.15)) Notify(string.format("No Recoil ON slider H=%d V=%d factor=%.3f/%.3f pitch=%.2fdeg/s", math.floor(((0.3 - hf) / 0.25) * 100 + 0.5), math.floor(((0.3 - vf) / 0.25) * 100 + 0.5), hf, vf, ((0.3 - vf) / 0.25) * 5.0)) end return true end },
             { Key = "ModMenu_HRecoil_Ex", UI = AliasMap.TitleSwitcher, Text = _mD("\172\162\013\145\074\172\188\188\209\183\026\158\094\189\024\221\214\109\011\145\090\198\021\240"), ExpandIndex = 0, GetFunc = function() return _G.X3.XthrlenConfig.CustomHRecoil end, SetFunc = function(c,v) _G.X3.XthrlenConfig.CustomHRecoil = v return true end },
 
             { Key = "ModMenu_HRecoil_Val", UI = AliasMap.Slider, Text = _mD("\122\093\201\100\086\185\005\238\209\179\037\133\091\111\246\225\205\188\034\152\023\173\013\240\231\186"), ExpandHandle = "ModMenu_HRecoil_Ex", MinValue = 0, MaxValue = 100, min = 0, max = 100, GetFunc = function() return math.max(0, math.min(100, math.floor(((0.3 - (_G.X3.XthrlenState.CustomTextData.HRecoil or 0.1125)) / 0.25) * 100 + 0.5))) end, SetFunc = function(c,v) _G.X3.XthrlenState.CustomTextData.HRecoil = 0.3 - (math.max(0, math.min(100, v)) / 100.0) * 0.25 return true end },
 
             { Key = "ModMenu_VRecoil_Ex", UI = AliasMap.TitleSwitcher, Text = _mD("\172\162\013\145\074\172\188\202\199\183\037\141\082\176\016\156\188\178\028\155\096\195"), ExpandIndex = 0, GetFunc = function() return _G.X3.XthrlenConfig.CustomVRecoil end, SetFunc = function(c,v) _G.X3.XthrlenConfig.CustomVRecoil = v return true end },
-            { Key = "ModMenu_VRecoil_Val", UI = AliasMap.Slider, Text = _mD("\122\093\201\114\076\185\016\221\197\166\029\068\065\180\007\235\211\185\217\130\088\195\033\233"), ExpandHandle = "ModMenu_VRecoil_Ex", MinValue = 0, MaxValue = 100, min = 0, max = 100, GetFunc = function() return math.max(0, math.min(100, math.floor(((0.3 - (_G.X3.XthrlenState.CustomTextData.VRecoil or 0.175)) / 0.25) * 100 + 0.5))) end, SetFunc = function(c,v) _G.X3.XthrlenState.CustomTextData.VRecoil = 0.3 - (math.max(0, math.min(100, v)) / 100.0) * 0.25 return true end },
+            { Key = "ModMenu_VRecoil_Val", UI = AliasMap.Slider, Text = _mD("\122\093\201\114\076\185\016\221\197\166\029\068\065\180\007\235\211\185\217\130\088\195\033\233"), ExpandHandle = "ModMenu_VRecoil_Ex", MinValue = 0, MaxValue = 100, min = 0, max = 100, GetFunc = function() return math.max(0, math.min(100, math.floor(((0.3 - (_G.X3.XthrlenState.CustomTextData.VRecoil or 0.15)) / 0.25) * 100 + 0.5))) end, SetFunc = function(c,v) _G.X3.XthrlenState.CustomTextData.VRecoil = 0.3 - (math.max(0, math.min(100, v)) / 100.0) * 0.25 return true end },
 
             { Key = "ModMenu_LessShake", UI = AliasMap.Switcher, Text = _mD("\172\162\013\145\074\172\188\199\197\180\033\137\015\162\012\221\213\178"), GetFunc = function() return _G.X3.XthrlenConfig.LessShake end, SetFunc = function(c,v) _G.X3.XthrlenConfig.LessShake = v return true end },
             { Key = "ModMenu_Accuracy", UI = AliasMap.Switcher, Text = _mD("\173\177\027\125\080\174\004\232\130\135\038\144\091\180\024"), GetFunc = function() return _G.X3.XthrlenConfig.Accuracy end, SetFunc = function(c,v) _G.X3.XthrlenConfig.Accuracy = v return true end },
@@ -7505,9 +7546,9 @@ end
             { Key = "ModMenu_GodMode", UI = AliasMap.Switcher, Text = _mD("\173\173\014\129\075\103\226\221\212\170"), GetFunc = function() return _G.X3.XthrlenConfig.GodMode end, SetFunc = function(c,v) _G.X3.XthrlenConfig.GodMode = v return true end },
             { Key = "ModMenu_FlashTest_Ex", UI = AliasMap.TitleSwitcher, Text = _mD("\181\145\238\111\059\164\188\186\206\166\036\140\015\163\022\221\211\187\034\154\094"), ExpandIndex = 0, GetFunc = function() return _G.X3.XthrlenConfig.FlashTestEnable or false end, SetFunc = function(c,v) _G.X3.XthrlenConfig.FlashTestEnable = v return true end },
             { Key = "ModMenu_FlashProbe", UI = AliasMap.Switcher, Text = _mD("\181\145\238\111\059\164\188\196\212\180\019\137\015\144\244\197\138\117\043\145\088\187\217\243\224\193\058\093"), ExpandHandle = "ModMenu_FlashTest_Ex", GetFunc = function() return false end, SetFunc = function(c,v) if v and _G.X3.FlashTestProbe then pcall(_G.X3.FlashTestProbe) end return true end },
-            { Key = "ModMenu_FlashDashPower", UI = AliasMap.Slider, Text = _mD("\181\145\238\111\059\164\188\184\195\184\025\068\063\190\027\225\220\109\225\095\039\135\217\181\164\133\241\093"), ExpandHandle = "ModMenu_FlashTest_Ex", MinValue = 300, MaxValue = 1200, min = 300, max = 1200, Min = 300, Max = 1200, GetFunc = function() return _G.X3.XthrlenConfig.FlashDashPower or 900 end, SetFunc = function(c,v) _G.X3.XthrlenConfig.FlashDashPower = math.max(300, math.min(1200, math.floor(v + 0.5))) return true end },
+            { Key = "ModMenu_FlashDashPower", UI = AliasMap.Slider, Text = _mD("\181\145\238\111\059\164\188\184\195\184\025\068\063\190\027\225\220\109\225\095\039\135\217\182\167\133\241\093"), ExpandHandle = "ModMenu_FlashTest_Ex", MinValue = 300, MaxValue = 2500, min = 300, max = 2500, Min = 300, Max = 2500, GetFunc = function() return _G.X3.XthrlenConfig.FlashDashPower or 1500 end, SetFunc = function(c,v) _G.X3.XthrlenConfig.FlashDashPower = math.max(300, math.min(2500, math.floor(v + 0.5))) return true end },
             { Key = "ModMenu_FlashDash", UI = AliasMap.Switcher, Text = _mD("\181\145\238\111\059\164\188\184\195\184\025\068\069\180\016\235\205\182\045\165\023\127\027\242\213\186\234"), ExpandHandle = "ModMenu_FlashTest_Ex", GetFunc = function() return false end, SetFunc = function(c,v) if v and _G.X3.FlashTestDash then pcall(_G.X3.FlashTestDash) end return true end },
-            { Key = "ModMenu_FlashK2Dist", UI = AliasMap.Slider, Text = _mD("\181\145\238\111\059\164\188\186\206\166\036\140\015\147\013\239\222\174\039\143\092\119\015\241\146\125\242\100\047\140\231\188\170\134"), ExpandHandle = "ModMenu_FlashTest_Ex", MinValue = 100, MaxValue = 300, min = 100, max = 300, Min = 100, Max = 300, GetFunc = function() return _G.X3.XthrlenConfig.FlashK2Dist or 100 end, SetFunc = function(c,v) _G.X3.XthrlenConfig.FlashK2Dist = math.max(100, math.min(300, math.floor(v + 0.5))) return true end },
+            { Key = "ModMenu_FlashK2Dist", UI = AliasMap.Slider, Text = _mD("\181\145\238\111\059\164\188\186\206\166\036\140\015\147\013\239\222\174\039\143\092\119\015\241\146\125\242\100\047\140\231\188\170\134"), ExpandHandle = "ModMenu_FlashTest_Ex", MinValue = 100, MaxValue = 300, min = 100, max = 300, Min = 100, Max = 300, GetFunc = function() return _G.X3.XthrlenConfig.FlashK2Dist or 300 end, SetFunc = function(c,v) _G.X3.XthrlenConfig.FlashK2Dist = math.max(100, math.min(300, math.floor(v + 0.5))) return true end },
             { Key = "ModMenu_FlashK2", UI = AliasMap.Switcher, Text = _mD("\181\145\238\111\059\164\188\186\206\166\036\140\015\154\214\156\146\188\039\143\092\128"), ExpandHandle = "ModMenu_FlashTest_Ex", GetFunc = function() return false end, SetFunc = function(c,v) if v and _G.X3.FlashTestK2 then pcall(_G.X3.FlashTestK2) end return true end }
         }
 
@@ -7550,13 +7591,13 @@ end
         { Key = "ModMenu_Magic_Pelvis", UI = AliasMap.Slider, Text = _mD("\167\158\016\133\074\103\236\217\206\187\026\151\015\119\212\170\154\109\230\076\044\133\220\173"), ExpandHandle = "ModMenu_Magic_Ex", MinValue = 0, MaxValue = 100, min = 0, max = 100, GetFunc = function() return math.floor(((_G.X3.XthrlenState.CustomTextData.MagicPelvis or 1.0) / 5.0) * 100 + 0.5) end, SetFunc = function(c,v) _G.X3.XthrlenState.CustomTextData.MagicPelvis = (v / 100.0) * 5.0 return true end },
         { Key = "ModMenu_Magic_Legs", UI = AliasMap.Slider, Text = _mD("\167\158\016\133\074\103\232\217\201\184\209\076\031\125\212\156\151\109\238\090\039\128"), ExpandHandle = "ModMenu_Magic_Ex", MinValue = 0, MaxValue = 100, min = 0, max = 100, GetFunc = function() return math.floor(((_G.X3.XthrlenState.CustomTextData.MagicLegs or 1.0) / 5.0) * 100 + 0.5) end, SetFunc = function(c,v) _G.X3.XthrlenState.CustomTextData.MagicLegs = (v / 100.0) * 5.0 return true end },
 
-        { Key = "ModMenu_NoRecoil", UI = AliasMap.Switcher, Text = _mD("\168\172\201\110\076\170\011\221\206\101\217\101\091\187\205"), GetFunc = function() return _G.X3.XthrlenConfig.NoRecoil or false end, SetFunc = function(c,v) _G.X3.XthrlenConfig.NoRecoil = v if v then local d = _G.X3.XthrlenState.CustomTextData or {} local hf = math.max(0.05, math.min(0.3, d.HRecoil or 0.1125)) local vf = math.max(0.05, math.min(0.3, d.VRecoil or 0.175)) Notify(string.format("No Recoil ON slider H=%d V=%d factor=%.3f/%.3f pitch=%.2fdeg/s", math.floor(((0.3 - hf) / 0.25) * 100 + 0.5), math.floor(((0.3 - vf) / 0.25) * 100 + 0.5), hf, vf, ((0.3 - vf) / 0.25) * 2.8)) end return true end },
+        { Key = "ModMenu_NoRecoil", UI = AliasMap.Switcher, Text = _mD("\168\172\201\110\076\170\011\221\206\101\217\101\091\187\205"), GetFunc = function() return _G.X3.XthrlenConfig.NoRecoil or false end, SetFunc = function(c,v) _G.X3.XthrlenConfig.NoRecoil = v if v then local d = _G.X3.XthrlenState.CustomTextData or {} local hf = math.max(0.05, math.min(0.3, d.HRecoil or 0.1125)) local vf = math.max(0.05, math.min(0.3, d.VRecoil or 0.15)) Notify(string.format("No Recoil ON slider H=%d V=%d factor=%.3f/%.3f pitch=%.2fdeg/s", math.floor(((0.3 - hf) / 0.25) * 100 + 0.5), math.floor(((0.3 - vf) / 0.25) * 100 + 0.5), hf, vf, ((0.3 - vf) / 0.25) * 5.0)) end return true end },
         { Key = "ModMenu_HRecoil_Ex", UI = AliasMap.TitleSwitcher, Text = _mD("\172\162\013\145\074\172\188\188\209\183\026\158\094\189\024\221\214\109\011\145\090\198\021\240"), ExpandIndex = 0, GetFunc = function() return _G.X3.XthrlenConfig.CustomHRecoil end, SetFunc = function(c,v) _G.X3.XthrlenConfig.CustomHRecoil = v return true end },
 
         { Key = "ModMenu_HRecoil_Val", UI = AliasMap.Slider, Text = _mD("\122\093\201\100\086\185\005\238\209\179\037\133\091\111\246\225\205\188\034\152\023\173\013\240\231\186"), ExpandHandle = "ModMenu_HRecoil_Ex", MinValue = 0, MaxValue = 100, min = 0, max = 100, GetFunc = function() return math.max(0, math.min(100, math.floor(((0.3 - (_G.X3.XthrlenState.CustomTextData.HRecoil or 0.1125)) / 0.25) * 100 + 0.5))) end, SetFunc = function(c,v) _G.X3.XthrlenState.CustomTextData.HRecoil = 0.3 - (math.max(0, math.min(100, v)) / 100.0) * 0.25 return true end },
 
         { Key = "ModMenu_VRecoil_Ex", UI = AliasMap.TitleSwitcher, Text = _mD("\172\162\013\145\074\172\188\202\199\183\037\141\082\176\016\156\188\178\028\155\096\195"), ExpandIndex = 0, GetFunc = function() return _G.X3.XthrlenConfig.CustomVRecoil end, SetFunc = function(c,v) _G.X3.XthrlenConfig.CustomVRecoil = v return true end },
-        { Key = "ModMenu_VRecoil_Val", UI = AliasMap.Slider, Text = _mD("\122\093\201\114\076\185\016\221\197\166\029\068\065\180\007\235\211\185\217\130\088\195\033\233"), ExpandHandle = "ModMenu_VRecoil_Ex", MinValue = 0, MaxValue = 100, min = 0, max = 100, GetFunc = function() return math.max(0, math.min(100, math.floor(((0.3 - (_G.X3.XthrlenState.CustomTextData.VRecoil or 0.175)) / 0.25) * 100 + 0.5))) end, SetFunc = function(c,v) _G.X3.XthrlenState.CustomTextData.VRecoil = 0.3 - (math.max(0, math.min(100, v)) / 100.0) * 0.25 return true end },
+        { Key = "ModMenu_VRecoil_Val", UI = AliasMap.Slider, Text = _mD("\122\093\201\114\076\185\016\221\197\166\029\068\065\180\007\235\211\185\217\130\088\195\033\233"), ExpandHandle = "ModMenu_VRecoil_Ex", MinValue = 0, MaxValue = 100, min = 0, max = 100, GetFunc = function() return math.max(0, math.min(100, math.floor(((0.3 - (_G.X3.XthrlenState.CustomTextData.VRecoil or 0.15)) / 0.25) * 100 + 0.5))) end, SetFunc = function(c,v) _G.X3.XthrlenState.CustomTextData.VRecoil = 0.3 - (math.max(0, math.min(100, v)) / 100.0) * 0.25 return true end },
 
         { Key = "ModMenu_LessShake", UI = AliasMap.Switcher, Text = _mD("\172\162\013\145\074\172\188\199\197\180\033\137\015\162\012\221\213\178"), GetFunc = function() return _G.X3.XthrlenConfig.LessShake end, SetFunc = function(c,v) _G.X3.XthrlenConfig.LessShake = v return true end },
         { Key = "ModMenu_Accuracy", UI = AliasMap.Switcher, Text = _mD("\173\177\027\125\080\174\004\232\130\135\038\144\091\180\024"), GetFunc = function() return _G.X3.XthrlenConfig.Accuracy end, SetFunc = function(c,v) _G.X3.XthrlenConfig.Accuracy = v return true end },
@@ -7565,9 +7606,9 @@ end
         { Key = "ModMenu_GodMode", UI = AliasMap.Switcher, Text = _mD("\173\173\014\129\075\103\226\221\212\170"), GetFunc = function() return _G.X3.XthrlenConfig.GodMode end, SetFunc = function(c,v) _G.X3.XthrlenConfig.GodMode = v return true end },
         { Key = "ModMenu_FlashTest_Ex", UI = AliasMap.TitleSwitcher, Text = _mD("\181\145\238\111\059\164\188\186\206\166\036\140\015\163\022\221\211\187\034\154\094"), ExpandIndex = 0, GetFunc = function() return _G.X3.XthrlenConfig.FlashTestEnable or false end, SetFunc = function(c,v) _G.X3.XthrlenConfig.FlashTestEnable = v return true end },
         { Key = "ModMenu_FlashProbe", UI = AliasMap.Switcher, Text = _mD("\181\145\238\111\059\164\188\196\212\180\019\137\015\144\244\197\138\117\043\145\088\187\217\243\224\193\058\093"), ExpandHandle = "ModMenu_FlashTest_Ex", GetFunc = function() return false end, SetFunc = function(c,v) if v and _G.X3.FlashTestProbe then pcall(_G.X3.FlashTestProbe) end return true end },
-        { Key = "ModMenu_FlashDashPower", UI = AliasMap.Slider, Text = _mD("\181\145\238\111\059\164\188\184\195\184\025\068\063\190\027\225\220\109\225\095\039\135\217\181\164\133\241\093"), ExpandHandle = "ModMenu_FlashTest_Ex", MinValue = 300, MaxValue = 1200, min = 300, max = 1200, Min = 300, Max = 1200, GetFunc = function() return _G.X3.XthrlenConfig.FlashDashPower or 900 end, SetFunc = function(c,v) _G.X3.XthrlenConfig.FlashDashPower = math.max(300, math.min(1200, math.floor(v + 0.5))) return true end },
+        { Key = "ModMenu_FlashDashPower", UI = AliasMap.Slider, Text = _mD("\181\145\238\111\059\164\188\184\195\184\025\068\063\190\027\225\220\109\225\095\039\135\217\182\167\133\241\093"), ExpandHandle = "ModMenu_FlashTest_Ex", MinValue = 300, MaxValue = 2500, min = 300, max = 2500, Min = 300, Max = 2500, GetFunc = function() return _G.X3.XthrlenConfig.FlashDashPower or 1500 end, SetFunc = function(c,v) _G.X3.XthrlenConfig.FlashDashPower = math.max(300, math.min(2500, math.floor(v + 0.5))) return true end },
         { Key = "ModMenu_FlashDash", UI = AliasMap.Switcher, Text = _mD("\181\145\238\111\059\164\188\184\195\184\025\068\069\180\016\235\205\182\045\165\023\127\027\242\213\186\234"), ExpandHandle = "ModMenu_FlashTest_Ex", GetFunc = function() return false end, SetFunc = function(c,v) if v and _G.X3.FlashTestDash then pcall(_G.X3.FlashTestDash) end return true end },
-        { Key = "ModMenu_FlashK2Dist", UI = AliasMap.Slider, Text = _mD("\181\145\238\111\059\164\188\186\206\166\036\140\015\147\013\239\222\174\039\143\092\119\015\241\146\125\242\100\047\140\231\188\170\134"), ExpandHandle = "ModMenu_FlashTest_Ex", MinValue = 100, MaxValue = 300, min = 100, max = 300, Min = 100, Max = 300, GetFunc = function() return _G.X3.XthrlenConfig.FlashK2Dist or 100 end, SetFunc = function(c,v) _G.X3.XthrlenConfig.FlashK2Dist = math.max(100, math.min(300, math.floor(v + 0.5))) return true end },
+        { Key = "ModMenu_FlashK2Dist", UI = AliasMap.Slider, Text = _mD("\181\145\238\111\059\164\188\186\206\166\036\140\015\147\013\239\222\174\039\143\092\119\015\241\146\125\242\100\047\140\231\188\170\134"), ExpandHandle = "ModMenu_FlashTest_Ex", MinValue = 100, MaxValue = 300, min = 100, max = 300, Min = 100, Max = 300, GetFunc = function() return _G.X3.XthrlenConfig.FlashK2Dist or 300 end, SetFunc = function(c,v) _G.X3.XthrlenConfig.FlashK2Dist = math.max(100, math.min(300, math.floor(v + 0.5))) return true end },
         { Key = "ModMenu_FlashK2", UI = AliasMap.Switcher, Text = _mD("\181\145\238\111\059\164\188\186\206\166\036\140\015\154\214\156\146\188\039\143\092\128"), ExpandHandle = "ModMenu_FlashTest_Ex", GetFunc = function() return false end, SetFunc = function(c,v) if v and _G.X3.FlashTestK2 then pcall(_G.X3.FlashTestK2) end return true end }
     }
 
@@ -10002,7 +10043,7 @@ if _G.X3 and _G.X3.EspHealthName and _G.X3.EspHealthName.Tick then
 end
 
     if _G.X3.XthrlenState.CustomTextData == nil then
-        _G.X3.XthrlenState.CustomTextData = {OuterSpeed = 10, InnerSpeed = 10, HRecoil = 0.1125, VRecoil = 0.175, MagicHead = 1.0, MagicNeck = 1.0, MagicBody = 1.0, MagicPelvis = 1.0, MagicArms = 1.0, MagicLegs = 1.0, IpadViewFOV = 120, AimTouchHipPrio = 1, AimTouchHipBone = 1, AimTouchHipCond = 1, AimTouchHipSpeed = 50, AimTouchHipFOV = 30, AimTouchHipDist = 250, AimTouchSGPrio = 1, AimTouchSGBone = 2, AimTouchSGCond = 1, AimTouchSGSpeed = 80, AimTouchSGFOV = 40, AimTouchSGDist = 30, AimTouchScopePrio = 1, AimTouchScopeBone = 2, AimTouchScopeCond = 1, AimTouchScopeSpeed = 40, AimTouchScopeFOV = 20, AimTouchScopeDist = 300, AimTouchSniperPrio = 1, AimTouchSniperBone = 1, AimTouchSniperCond = 2, AimTouchSniperSpeed = 30, AimTouchSniperFOV = 20, AimTouchSniperDist = 400}
+        _G.X3.XthrlenState.CustomTextData = {OuterSpeed = 10, InnerSpeed = 10, HRecoil = 0.1125, VRecoil = 0.15, MagicHead = 1.0, MagicNeck = 1.0, MagicBody = 1.0, MagicPelvis = 1.0, MagicArms = 1.0, MagicLegs = 1.0, IpadViewFOV = 120, AimTouchHipPrio = 1, AimTouchHipBone = 1, AimTouchHipCond = 1, AimTouchHipSpeed = 50, AimTouchHipFOV = 30, AimTouchHipDist = 250, AimTouchSGPrio = 1, AimTouchSGBone = 2, AimTouchSGCond = 1, AimTouchSGSpeed = 80, AimTouchSGFOV = 40, AimTouchSGDist = 30, AimTouchScopePrio = 1, AimTouchScopeBone = 2, AimTouchScopeCond = 1, AimTouchScopeSpeed = 40, AimTouchScopeFOV = 20, AimTouchScopeDist = 300, AimTouchSniperPrio = 1, AimTouchSniperBone = 1, AimTouchSniperCond = 2, AimTouchSniperSpeed = 30, AimTouchSniperFOV = 20, AimTouchSniperDist = 400}
     end
 
     local okData, GameplayData = pcall(require, "GameLua.GameCore.Data.GameplayData")
@@ -10416,7 +10457,7 @@ end
                     end
                     local _noRecoil = _G.X3.XthrlenConfig.NoRecoil
                     local _hFactor = math.max(0.05, math.min(0.3, _G.X3.XthrlenState.CustomTextData.HRecoil or 0.1125))
-                    local _vFactor = math.max(0.05, math.min(0.3, _G.X3.XthrlenState.CustomTextData.VRecoil or 0.175))
+                    local _vFactor = math.max(0.05, math.min(0.3, _G.X3.XthrlenState.CustomTextData.VRecoil or 0.15))
                     if _G.X3.XthrlenConfig.CustomHRecoil or _noRecoil then entity.AccessoriesHRecoilFactor = _hFactor
                     elseif _G.X3.XthrlenConfig.LessRecoil then entity.AccessoriesHRecoilFactor = 0.3
                     elseif entity.OriginalStatsCached then entity.AccessoriesHRecoilFactor = entity.OriginalStatsCached.AccessoriesHRecoilFactor end
