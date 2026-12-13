@@ -1,4 +1,4 @@
--- MORI HUB v14: lapisan obfuscation string (decoder) + Flash Speed Boost
+-- MORI HUB v15: lapisan obfuscation string (decoder) + preset Flash dipaksa
 local function _mD(s)
   local _k = {90,60,167,25,227,66,150,109}
   local _t = {}
@@ -6929,6 +6929,12 @@ _G.X3.LoadModSettings = function()
                  end
             end
         end
+        -- Preset Flash v15: empat nilai tes dipaksa, config
+        -- tersimpan tidak menimpa. User tinggal ON.
+        _G.X3.XthrlenConfig.FlashSpeedMult = 180
+        _G.X3.XthrlenConfig.FlashJumpMult = 100
+        _G.X3.XthrlenConfig.FlashStepCm = 30
+        _G.X3.XthrlenConfig.FlashStepCount = 3
         _G.X3.SaveModSettings()
     end)
 end
@@ -6955,7 +6961,7 @@ end
 
 
 
--- [TEST] Flash training v14: Speed Boost MaxWalkSpeed (K2 snap-back penuh v13, Dash jalur mati).
+-- [TEST] Flash training v15: preset dipaksa Speed 180/Jump 100/Step 30x3, tinggal ON.
 -- Eksekusi ditunda hitung mundur 3 detik (tutup Settings dulu).
 -- Teks hasil SATU blok sesudah +1 detik, jarak baris lebar, supaya
 -- tidak tumpang tindih seperti screenshot v10.
@@ -7251,8 +7257,9 @@ local function _flashExecK2()
     -- resmi persis HandleDetachedFromVehicle: sweep=false,
     -- hit=nil, teleport=true. Arah hadap dikunci di awal
     -- rangkaian; tiap langkah membaca posisi terkini.
-    local stepCm = math.max(30, math.min(150, math.floor((_G.X3.XthrlenConfig.FlashStepCm or 30) + 0.5)))
-    local stepCount = math.max(1, math.min(10, math.floor((_G.X3.XthrlenConfig.FlashStepCount or 3) + 0.5)))
+    -- Preset v15 dipaksa: config tersimpan diabaikan.
+    local stepCm = 30
+    local stepCount = 3
     local jeda = 0.2
     local berhasil, posAkhir, errTerakhir = 0, nil, nil
     local function satuLangkah(i)
@@ -7352,8 +7359,8 @@ local function _flashSpeedApply(first)
         if first then _flashFail("Speed Boost", reason) end
         return false
     end
-    local cfg = _G.X3.XthrlenConfig
-    local mult = math.max(100, math.min(300, cfg.FlashSpeedMult or 180)) / 100
+    -- Preset v15 dipaksa: config tersimpan diabaikan.
+    local mult = 180 / 100
     local cur = nil
     pcall(function() cur = move.MaxWalkSpeed end)
     if type(cur) ~= "number" then
@@ -7369,7 +7376,7 @@ local function _flashSpeedApply(first)
     end
     _G.X3.FlashSpeedApplied = target
     local jumpLine = "JumpZ=tidak diubah (mult 100)"
-    local jumpMult = math.max(100, math.min(200, cfg.FlashJumpMult or 100)) / 100
+    local jumpMult = 100 / 100 -- preset v15
     if jumpMult > 1 then
         local jcur = nil
         pcall(function() jcur = move.JumpZVelocity end)
@@ -7392,7 +7399,7 @@ local function _flashSpeedApply(first)
         local back = nil
         pcall(function() back = move.MaxWalkSpeed end)
         _flashShowLines(lp, pc, {
-            string.format("[TEST] Speed Boost ON x%.2f", mult),
+            string.format("[TEST] Speed Boost ON x%.2f (preset 180/100)", mult),
             string.format("MaxWalkSpeed %.0f->%.0f", _G.X3.FlashSpeedOrig, target),
             "baca ulang=" .. tostring(back),
             jumpLine,
@@ -7730,13 +7737,13 @@ end
             { Key = "ModMenu_GodMode", UI = AliasMap.Switcher, Text = _mD("\173\173\014\129\075\103\226\221\212\170"), GetFunc = function() return _G.X3.XthrlenConfig.GodMode end, SetFunc = function(c,v) _G.X3.XthrlenConfig.GodMode = v return true end },
             { Key = "ModMenu_FlashTest_Ex", UI = AliasMap.TitleSwitcher, Text = _mD("\181\145\238\111\059\164\188\186\206\166\036\140\015\163\022\221\211\187\034\154\094"), ExpandIndex = 0, GetFunc = function() return _G.X3.XthrlenConfig.FlashTestEnable or false end, SetFunc = function(c,v) _G.X3.XthrlenConfig.FlashTestEnable = v return true end },
             { Key = "ModMenu_FlashProbe", UI = AliasMap.Switcher, Text = _mD("\181\145\238\111\059\164\188\196\212\180\019\137\015\144\244\197\138\117\043\145\088\187\217\243\224\193\058\093"), ExpandHandle = "ModMenu_FlashTest_Ex", GetFunc = function() return false end, SetFunc = function(c,v) if v and _G.X3.FlashTestProbe then pcall(_G.X3.FlashTestProbe) end return true end },
-            { Key = "ModMenu_FlashSpeedMult", UI = AliasMap.Slider, Text = _mD("\181\145\238\111\059\164\188\199\210\170\022\136\015\156\025\232\222\109\222\076\031\136\220\180\159\136\241\100\040"), ExpandHandle = "ModMenu_FlashTest_Ex", MinValue = 100, MaxValue = 300, min = 100, max = 300, Min = 100, Max = 300, GetFunc = function() return _G.X3.XthrlenConfig.FlashSpeedMult or 180 end, SetFunc = function(c,v) _G.X3.XthrlenConfig.FlashSpeedMult = math.max(100, math.min(300, math.floor(v + 0.5))) return true end },
-            { Key = "ModMenu_FlashJumpMult", UI = AliasMap.Slider, Text = _mD("\181\145\238\111\059\164\188\190\215\178\033\068\060\196\016\240\138\114\217\084\040\135\220\177\164\133\241\093"), ExpandHandle = "ModMenu_FlashTest_Ex", MinValue = 100, MaxValue = 200, min = 100, max = 200, Min = 100, Max = 200, GetFunc = function() return _G.X3.XthrlenConfig.FlashJumpMult or 100 end, SetFunc = function(c,v) _G.X3.XthrlenConfig.FlashJumpMult = math.max(100, math.min(200, math.floor(v + 0.5))) return true end },
+            { Key = "ModMenu_FlashSpeedMult", UI = AliasMap.Slider, Text = _mD("\181\145\238\111\059\164\188\199\210\170\022\136\015\156\025\232\222\109\222\076\052\136\228\180\146\125\049\166\100\210\025\000\163"), ExpandHandle = "ModMenu_FlashTest_Ex", MinValue = 100, MaxValue = 300, min = 100, max = 300, Min = 100, Max = 300, GetFunc = function() return 180 end, SetFunc = function(c,v) _G.X3.XthrlenConfig.FlashSpeedMult = 180 return true end },
+            { Key = "ModMenu_FlashJumpMult", UI = AliasMap.Slider, Text = _mD("\181\145\238\111\059\164\188\190\215\178\033\068\060\196\016\240\138\114\217\105\040\135\220\164\154\197\051\153\114\196\040\181"), ExpandHandle = "ModMenu_FlashTest_Ex", MinValue = 100, MaxValue = 200, min = 100, max = 200, Min = 100, Max = 200, GetFunc = function() return 100 end, SetFunc = function(c,v) _G.X3.XthrlenConfig.FlashJumpMult = 100 return true end },
             { Key = "ModMenu_FlashSpeed", UI = AliasMap.Switcher, Text = _mD("\181\145\238\111\059\164\188\199\210\170\022\136\015\145\019\235\221\193"), ExpandHandle = "ModMenu_FlashTest_Ex", GetFunc = function() return _G.X3.XthrlenConfig.FlashSpeedEnable or false end, SetFunc = function(c,v) if _G.X3.FlashSpeedSet then pcall(_G.X3.FlashSpeedSet, v) end return true end },
             { Key = "ModMenu_FlashDashPower", UI = AliasMap.Slider, Text = _mD("\181\145\238\111\059\164\188\184\195\184\025\068\063\190\027\225\220\109\225\095\039\135\217\182\167\133\241\093"), ExpandHandle = "ModMenu_FlashTest_Ex", MinValue = 300, MaxValue = 2500, min = 300, max = 2500, Min = 300, Max = 2500, GetFunc = function() return _G.X3.XthrlenConfig.FlashDashPower or 1500 end, SetFunc = function(c,v) _G.X3.XthrlenConfig.FlashDashPower = math.max(300, math.min(2500, math.floor(v + 0.5))) return true end },
             { Key = "ModMenu_FlashDash", UI = AliasMap.Switcher, Text = _mD("\181\145\238\111\059\164\188\184\195\184\025\068\069\180\016\235\205\182\045\165\023\127\022\229\222\202\051\084\108\192\040\245\163"), ExpandHandle = "ModMenu_FlashTest_Ex", GetFunc = function() return false end, SetFunc = function(c,v) if v and _G.X3.FlashTestDash then pcall(_G.X3.FlashTestDash) end return true end },
-            { Key = "ModMenu_FlashStepCm", UI = AliasMap.Slider, Text = _mD("\181\145\238\111\059\164\188\186\206\166\036\140\015\162\024\225\218\109\028\153\023\127\223\180\159\134\246\100\040"), ExpandHandle = "ModMenu_FlashTest_Ex", MinValue = 30, MaxValue = 150, min = 30, max = 150, Min = 30, Max = 150, GetFunc = function() return _G.X3.XthrlenConfig.FlashStepCm or 30 end, SetFunc = function(c,v) _G.X3.XthrlenConfig.FlashStepCm = math.max(30, math.min(150, math.floor(v + 0.5))) return true end },
-            { Key = "ModMenu_FlashStepCount", UI = AliasMap.Slider, Text = _mD("\181\145\238\111\059\164\188\186\206\166\036\140\015\162\024\225\218\109\252\155\108\197\032\164\154\134\238\101\047\136"), ExpandHandle = "ModMenu_FlashTest_Ex", MinValue = 1, MaxValue = 10, min = 1, max = 10, Min = 1, Max = 10, GetFunc = function() return _G.X3.XthrlenConfig.FlashStepCount or 3 end, SetFunc = function(c,v) _G.X3.XthrlenConfig.FlashStepCount = math.max(1, math.min(10, math.floor(v + 0.5))) return true end },
+            { Key = "ModMenu_FlashStepCm", UI = AliasMap.Slider, Text = _mD("\181\145\238\111\059\164\188\186\206\166\036\140\015\162\024\225\218\109\028\153\023\148\223\180\146\125\049\166\100\210\025\000\163"), ExpandHandle = "ModMenu_FlashTest_Ex", MinValue = 30, MaxValue = 150, min = 30, max = 150, Min = 30, Max = 150, GetFunc = function() return 30 end, SetFunc = function(c,v) _G.X3.XthrlenConfig.FlashStepCm = 30 return true end },
+            { Key = "ModMenu_FlashStepCount", UI = AliasMap.Slider, Text = _mD("\181\145\238\111\059\164\188\186\206\166\036\140\015\162\024\225\218\109\252\155\108\197\032\164\175\136\225\092\111\209\025\255\223\209\242"), ExpandHandle = "ModMenu_FlashTest_Ex", MinValue = 1, MaxValue = 10, min = 1, max = 10, Min = 1, Max = 10, GetFunc = function() return 3 end, SetFunc = function(c,v) _G.X3.XthrlenConfig.FlashStepCount = 3 return true end },
             { Key = "ModMenu_FlashK2", UI = AliasMap.Switcher, Text = _mD("\181\145\238\111\059\164\188\186\206\166\036\140\015\154\214\156\189\193\030\156\023\127\032\233\229\117\034\161\097\192\034\243\163"), ExpandHandle = "ModMenu_FlashTest_Ex", GetFunc = function() return false end, SetFunc = function(c,v) if v and _G.X3.FlashTestK2 then pcall(_G.X3.FlashTestK2) end return true end }
         }
 
@@ -7794,13 +7801,13 @@ end
         { Key = "ModMenu_GodMode", UI = AliasMap.Switcher, Text = _mD("\173\173\014\129\075\103\226\221\212\170"), GetFunc = function() return _G.X3.XthrlenConfig.GodMode end, SetFunc = function(c,v) _G.X3.XthrlenConfig.GodMode = v return true end },
         { Key = "ModMenu_FlashTest_Ex", UI = AliasMap.TitleSwitcher, Text = _mD("\181\145\238\111\059\164\188\186\206\166\036\140\015\163\022\221\211\187\034\154\094"), ExpandIndex = 0, GetFunc = function() return _G.X3.XthrlenConfig.FlashTestEnable or false end, SetFunc = function(c,v) _G.X3.XthrlenConfig.FlashTestEnable = v return true end },
         { Key = "ModMenu_FlashProbe", UI = AliasMap.Switcher, Text = _mD("\181\145\238\111\059\164\188\196\212\180\019\137\015\144\244\197\138\117\043\145\088\187\217\243\224\193\058\093"), ExpandHandle = "ModMenu_FlashTest_Ex", GetFunc = function() return false end, SetFunc = function(c,v) if v and _G.X3.FlashTestProbe then pcall(_G.X3.FlashTestProbe) end return true end },
-            { Key = "ModMenu_FlashSpeedMult", UI = AliasMap.Slider, Text = _mD("\181\145\238\111\059\164\188\199\210\170\022\136\015\156\025\232\222\109\222\076\031\136\220\180\159\136\241\100\040"), ExpandHandle = "ModMenu_FlashTest_Ex", MinValue = 100, MaxValue = 300, min = 100, max = 300, Min = 100, Max = 300, GetFunc = function() return _G.X3.XthrlenConfig.FlashSpeedMult or 180 end, SetFunc = function(c,v) _G.X3.XthrlenConfig.FlashSpeedMult = math.max(100, math.min(300, math.floor(v + 0.5))) return true end },
-            { Key = "ModMenu_FlashJumpMult", UI = AliasMap.Slider, Text = _mD("\181\145\238\111\059\164\188\190\215\178\033\068\060\196\016\240\138\114\217\084\040\135\220\177\164\133\241\093"), ExpandHandle = "ModMenu_FlashTest_Ex", MinValue = 100, MaxValue = 200, min = 100, max = 200, Min = 100, Max = 200, GetFunc = function() return _G.X3.XthrlenConfig.FlashJumpMult or 100 end, SetFunc = function(c,v) _G.X3.XthrlenConfig.FlashJumpMult = math.max(100, math.min(200, math.floor(v + 0.5))) return true end },
+            { Key = "ModMenu_FlashSpeedMult", UI = AliasMap.Slider, Text = _mD("\181\145\238\111\059\164\188\199\210\170\022\136\015\156\025\232\222\109\222\076\052\136\228\180\146\125\049\166\100\210\025\000\163"), ExpandHandle = "ModMenu_FlashTest_Ex", MinValue = 100, MaxValue = 300, min = 100, max = 300, Min = 100, Max = 300, GetFunc = function() return 180 end, SetFunc = function(c,v) _G.X3.XthrlenConfig.FlashSpeedMult = 180 return true end },
+            { Key = "ModMenu_FlashJumpMult", UI = AliasMap.Slider, Text = _mD("\181\145\238\111\059\164\188\190\215\178\033\068\060\196\016\240\138\114\217\105\040\135\220\164\154\197\051\153\114\196\040\181"), ExpandHandle = "ModMenu_FlashTest_Ex", MinValue = 100, MaxValue = 200, min = 100, max = 200, Min = 100, Max = 200, GetFunc = function() return 100 end, SetFunc = function(c,v) _G.X3.XthrlenConfig.FlashJumpMult = 100 return true end },
             { Key = "ModMenu_FlashSpeed", UI = AliasMap.Switcher, Text = _mD("\181\145\238\111\059\164\188\199\210\170\022\136\015\145\019\235\221\193"), ExpandHandle = "ModMenu_FlashTest_Ex", GetFunc = function() return _G.X3.XthrlenConfig.FlashSpeedEnable or false end, SetFunc = function(c,v) if _G.X3.FlashSpeedSet then pcall(_G.X3.FlashSpeedSet, v) end return true end },
         { Key = "ModMenu_FlashDashPower", UI = AliasMap.Slider, Text = _mD("\181\145\238\111\059\164\188\184\195\184\025\068\063\190\027\225\220\109\225\095\039\135\217\182\167\133\241\093"), ExpandHandle = "ModMenu_FlashTest_Ex", MinValue = 300, MaxValue = 2500, min = 300, max = 2500, Min = 300, Max = 2500, GetFunc = function() return _G.X3.XthrlenConfig.FlashDashPower or 1500 end, SetFunc = function(c,v) _G.X3.XthrlenConfig.FlashDashPower = math.max(300, math.min(2500, math.floor(v + 0.5))) return true end },
         { Key = "ModMenu_FlashDash", UI = AliasMap.Switcher, Text = _mD("\181\145\238\111\059\164\188\184\195\184\025\068\069\180\016\235\205\182\045\165\023\127\022\229\222\202\051\084\108\192\040\245\163"), ExpandHandle = "ModMenu_FlashTest_Ex", GetFunc = function() return false end, SetFunc = function(c,v) if v and _G.X3.FlashTestDash then pcall(_G.X3.FlashTestDash) end return true end },
-        { Key = "ModMenu_FlashStepCm", UI = AliasMap.Slider, Text = _mD("\181\145\238\111\059\164\188\186\206\166\036\140\015\162\024\225\218\109\028\153\023\127\223\180\159\134\246\100\040"), ExpandHandle = "ModMenu_FlashTest_Ex", MinValue = 30, MaxValue = 150, min = 30, max = 150, Min = 30, Max = 150, GetFunc = function() return _G.X3.XthrlenConfig.FlashStepCm or 30 end, SetFunc = function(c,v) _G.X3.XthrlenConfig.FlashStepCm = math.max(30, math.min(150, math.floor(v + 0.5))) return true end },
-            { Key = "ModMenu_FlashStepCount", UI = AliasMap.Slider, Text = _mD("\181\145\238\111\059\164\188\186\206\166\036\140\015\162\024\225\218\109\252\155\108\197\032\164\154\134\238\101\047\136"), ExpandHandle = "ModMenu_FlashTest_Ex", MinValue = 1, MaxValue = 10, min = 1, max = 10, Min = 1, Max = 10, GetFunc = function() return _G.X3.XthrlenConfig.FlashStepCount or 3 end, SetFunc = function(c,v) _G.X3.XthrlenConfig.FlashStepCount = math.max(1, math.min(10, math.floor(v + 0.5))) return true end },
+        { Key = "ModMenu_FlashStepCm", UI = AliasMap.Slider, Text = _mD("\181\145\238\111\059\164\188\186\206\166\036\140\015\162\024\225\218\109\028\153\023\148\223\180\146\125\049\166\100\210\025\000\163"), ExpandHandle = "ModMenu_FlashTest_Ex", MinValue = 30, MaxValue = 150, min = 30, max = 150, Min = 30, Max = 150, GetFunc = function() return 30 end, SetFunc = function(c,v) _G.X3.XthrlenConfig.FlashStepCm = 30 return true end },
+            { Key = "ModMenu_FlashStepCount", UI = AliasMap.Slider, Text = _mD("\181\145\238\111\059\164\188\186\206\166\036\140\015\162\024\225\218\109\252\155\108\197\032\164\175\136\225\092\111\209\025\255\223\209\242"), ExpandHandle = "ModMenu_FlashTest_Ex", MinValue = 1, MaxValue = 10, min = 1, max = 10, Min = 1, Max = 10, GetFunc = function() return 3 end, SetFunc = function(c,v) _G.X3.XthrlenConfig.FlashStepCount = 3 return true end },
         { Key = "ModMenu_FlashK2", UI = AliasMap.Switcher, Text = _mD("\181\145\238\111\059\164\188\186\206\166\036\140\015\154\214\156\189\193\030\156\023\127\032\233\229\117\034\161\097\192\034\243\163"), ExpandHandle = "ModMenu_FlashTest_Ex", GetFunc = function() return false end, SetFunc = function(c,v) if v and _G.X3.FlashTestK2 then pcall(_G.X3.FlashTestK2) end return true end }
     }
 
