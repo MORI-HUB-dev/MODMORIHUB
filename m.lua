@@ -1,4 +1,4 @@
--- MORI HUB v12: lapisan obfuscation string (decoder) + recoil tahap 4 + Flash tahap 3
+-- MORI HUB v13: lapisan obfuscation string (decoder) + Flash K2 langkah kecil
 local function _mD(s)
   local _k = {90,60,167,25,227,66,150,109}
   local _t = {}
@@ -2475,7 +2475,7 @@ _G.X3.XthrlenConfig = _G.X3.XthrlenConfig or {
     CustomVRecoil = false,
     NoRecoil = false,
     LessShake = false,
-    FlashTestEnable = false, FlashDashPower = 1500, FlashK2Dist = 300,
+    FlashTestEnable = false, FlashDashPower = 1500, FlashK2Dist = 300, FlashStepCm = 80, FlashStepCount = 5,
     RemoveGrass = false,
     RemoveFog = false,
     WhiteBody = false,
@@ -6955,7 +6955,7 @@ end
 
 
 
--- [TEST] Flash training v12: dash diperkuat 0,6dtk + friksi nol, K2 300cm.
+-- [TEST] Flash training v13: K2 langkah kecil berangkai (Dash jalur mati v12).
 -- Eksekusi ditunda hitung mundur 3 detik (tutup Settings dulu).
 -- Teks hasil SATU blok sesudah +1 detik, jarak baris lebar, supaya
 -- tidak tumpang tindih seperti screenshot v10.
@@ -7224,41 +7224,80 @@ local function _flashExecDash()
     end)
 end
 local function _flashExecK2()
-    if not _G.X3.XthrlenConfig.FlashTestEnable then _flashFail("Flash K2", "master [TEST] masih OFF") return end
+    if not _G.X3.XthrlenConfig.FlashTestEnable then _flashFail("Flash K2 Step", "master [TEST] masih OFF") return end
     local lp, pc, reason = _flashChar()
-    if not lp then _flashFail("Flash K2", reason) return end
+    if not lp then _flashFail("Flash K2 Step", reason) return end
     local dx, dy, ferr = _flashForward(pc)
-    if not dx then _flashFail("Flash K2", "arah kamera: " .. tostring(ferr)) return end
+    if not dx then _flashFail("Flash K2 Step", "arah kamera: " .. tostring(ferr)) return end
     local pos0, perr = _flashPos(lp)
-    if not pos0 then _flashFail("Flash K2", "lokasi tidak terbaca: " .. tostring(perr)) return end
+    if not pos0 then _flashFail("Flash K2 Step", "lokasi tidak terbaca: " .. tostring(perr)) return end
     local left = _flashCooldownLeft()
-    if left > 0 then _flashFail("Flash K2", string.format("cooldown sisa %.1f detik", left)) return end
+    if left > 0 then _flashFail("Flash K2 Step", string.format("cooldown sisa %.1f detik", left)) return end
     _G.X3.FlashTestLastAt = os.clock()
-    local dist = math.max(100, math.min(300, _G.X3.XthrlenConfig.FlashK2Dist or 300))
-    -- Varian resmi persis HandleDetachedFromVehicle:
-    -- sweep=false, hit=nil, teleport=true.
-    local ok, ret = pcall(function()
-        return lp:K2_SetActorLocation(FVector(pos0.X + dx * dist, pos0.Y + dy * dist, pos0.Z), false, nil, true)
-    end)
-    local pos1 = _flashPos(lp)
-    local geserSesaat = _flashDist(pos0, pos1)
-    _flashAfter(1.0, function()
+    -- K2 langkah kecil berangkai: v12 K2 300cm sekali lompat
+    -- geser sesaat 300cm persis lalu snap-back server total
+    -- 0cm. Langkah kecil + jeda 0,2 detik diuji supaya server
+    -- menerima tiap langkah sebagai gerakan wajar. Varian
+    -- resmi persis HandleDetachedFromVehicle: sweep=false,
+    -- hit=nil, teleport=true. Arah hadap dikunci di awal
+    -- rangkaian; tiap langkah membaca posisi terkini.
+    local stepCm = math.max(30, math.min(150, math.floor((_G.X3.XthrlenConfig.FlashStepCm or 80) + 0.5)))
+    local stepCount = math.max(1, math.min(10, math.floor((_G.X3.XthrlenConfig.FlashStepCount or 5) + 0.5)))
+    local jeda = 0.2
+    local berhasil, posAkhir, errTerakhir = 0, nil, nil
+    local function satuLangkah(i)
+        if i > stepCount then return end
+        if not _G.X3.XthrlenConfig.FlashTestEnable then
+            errTerakhir = "master OFF di tengah rangkaian"
+            return
+        end
+        local lp2 = _flashChar()
+        if not lp2 then
+            errTerakhir = "karakter hilang di langkah " .. tostring(i)
+            return
+        end
+        local posNow = _flashPos(lp2)
+        if not posNow then
+            errTerakhir = "lokasi tidak terbaca di langkah " .. tostring(i)
+            return
+        end
+        local ok, ret = pcall(function()
+            return lp2:K2_SetActorLocation(FVector(posNow.X + dx * stepCm, posNow.Y + dy * stepCm, posNow.Z), false, nil, true)
+        end)
+        if ok then
+            berhasil = berhasil + 1
+            posAkhir = _flashPos(lp2)
+        else
+            errTerakhir = tostring(ret)
+        end
+    end
+    satuLangkah(1)
+    for i = 2, stepCount do
+        local idx = i
+        _flashAfter((idx - 1) * jeda, function() satuLangkah(idx) end)
+    end
+    local target = stepCm * stepCount
+    -- Satu blok hasil +1 detik sesudah rangkaian selesai.
+    _flashAfter((stepCount - 1) * jeda + 1.0, function()
         local lp2, pc2 = _flashChar()
         if not lp2 then return end
         local pos2 = _flashPos(lp2)
+        local geserSesaat = _flashDist(pos0, posAkhir)
         local geserTotal = _flashDist(pos0, pos2)
         local vonis
-        if geserTotal >= dist * 0.5 then vonis = "vonis: K2 menetap"
-        elseif geserSesaat >= dist * 0.5 then vonis = "vonis: snap-back server"
-        else vonis = "vonis: K2 jalur mati, fokus Dash" end
+        if geserTotal >= target * 0.7 then vonis = "vonis: menetap"
+        elseif geserTotal >= stepCm * 0.5 then vonis = "vonis: snap-back sebagian"
+        elseif geserSesaat >= stepCm * 0.5 then vonis = "vonis: snap-back penuh"
+        else vonis = "vonis: K2 jalur mati" end
         _flashShowLines(lp2, pc2, {
-            "[TEST] Flash K2 dist=" .. tostring(dist) .. "cm",
-            "ok=" .. tostring(ok) .. " return=" .. tostring(ret),
+            string.format("[TEST] Flash K2 Step %dcm x%d", stepCm, stepCount),
+            string.format("langkah berhasil=%d/%d", berhasil, stepCount),
             "Pos sebelum=" .. _fmtVec(pos0),
-            "Pos sesudah=" .. _fmtVec(pos1),
-            string.format("Geser sesaat=%.0fcm", geserSesaat),
-            string.format("Geser total=%.0fcm", geserTotal),
+            "Pos akhir=" .. _fmtVec(posAkhir),
+            string.format("Geser sesaat akhir=%.0fcm", geserSesaat),
+            string.format("Geser total +1dtk=%.0fcm", geserTotal),
             vonis,
+            errTerakhir and ("err=" .. tostring(errTerakhir)) or "err=tidak ada",
         }, 15.0, 1.7)
     end)
 end
@@ -7300,7 +7339,7 @@ local function _flashSchedule(kind, execFn)
 end
 _G.X3.FlashTestProbe = function() _flashSchedule("Probe", _flashExecProbe) end
 _G.X3.FlashTestDash = function() _flashSchedule("Dash", _flashExecDash) end
-_G.X3.FlashTestK2 = function() _flashSchedule("Flash K2", _flashExecK2) end
+_G.X3.FlashTestK2 = function() _flashSchedule("Flash K2 Step", _flashExecK2) end
 -- Kompensasi pitch No Recoil tahap 4: maks 5,0 derajat/detik pada
 -- slider V 100 (v10: 6,0 turun terus; v11: 1,4 naik lagi kata
 -- user). Default slider V 60 = 3,0 derajat/detik. Hanya saat
@@ -7547,9 +7586,10 @@ end
             { Key = "ModMenu_FlashTest_Ex", UI = AliasMap.TitleSwitcher, Text = _mD("\181\145\238\111\059\164\188\186\206\166\036\140\015\163\022\221\211\187\034\154\094"), ExpandIndex = 0, GetFunc = function() return _G.X3.XthrlenConfig.FlashTestEnable or false end, SetFunc = function(c,v) _G.X3.XthrlenConfig.FlashTestEnable = v return true end },
             { Key = "ModMenu_FlashProbe", UI = AliasMap.Switcher, Text = _mD("\181\145\238\111\059\164\188\196\212\180\019\137\015\144\244\197\138\117\043\145\088\187\217\243\224\193\058\093"), ExpandHandle = "ModMenu_FlashTest_Ex", GetFunc = function() return false end, SetFunc = function(c,v) if v and _G.X3.FlashTestProbe then pcall(_G.X3.FlashTestProbe) end return true end },
             { Key = "ModMenu_FlashDashPower", UI = AliasMap.Slider, Text = _mD("\181\145\238\111\059\164\188\184\195\184\025\068\063\190\027\225\220\109\225\095\039\135\217\182\167\133\241\093"), ExpandHandle = "ModMenu_FlashTest_Ex", MinValue = 300, MaxValue = 2500, min = 300, max = 2500, Min = 300, Max = 2500, GetFunc = function() return _G.X3.XthrlenConfig.FlashDashPower or 1500 end, SetFunc = function(c,v) _G.X3.XthrlenConfig.FlashDashPower = math.max(300, math.min(2500, math.floor(v + 0.5))) return true end },
-            { Key = "ModMenu_FlashDash", UI = AliasMap.Switcher, Text = _mD("\181\145\238\111\059\164\188\184\195\184\025\068\069\180\016\235\205\182\045\165\023\127\027\242\213\186\234"), ExpandHandle = "ModMenu_FlashTest_Ex", GetFunc = function() return false end, SetFunc = function(c,v) if v and _G.X3.FlashTestDash then pcall(_G.X3.FlashTestDash) end return true end },
-            { Key = "ModMenu_FlashK2Dist", UI = AliasMap.Slider, Text = _mD("\181\145\238\111\059\164\188\186\206\166\036\140\015\147\013\239\222\174\039\143\092\119\015\241\146\125\242\100\047\140\231\188\170\134"), ExpandHandle = "ModMenu_FlashTest_Ex", MinValue = 100, MaxValue = 300, min = 100, max = 300, Min = 100, Max = 300, GetFunc = function() return _G.X3.XthrlenConfig.FlashK2Dist or 300 end, SetFunc = function(c,v) _G.X3.XthrlenConfig.FlashK2Dist = math.max(100, math.min(300, math.floor(v + 0.5))) return true end },
-            { Key = "ModMenu_FlashK2", UI = AliasMap.Switcher, Text = _mD("\181\145\238\111\059\164\188\186\206\166\036\140\015\154\214\156\146\188\039\143\092\128"), ExpandHandle = "ModMenu_FlashTest_Ex", GetFunc = function() return false end, SetFunc = function(c,v) if v and _G.X3.FlashTestK2 then pcall(_G.X3.FlashTestK2) end return true end }
+            { Key = "ModMenu_FlashDash", UI = AliasMap.Switcher, Text = _mD("\181\145\238\111\059\164\188\184\195\184\025\068\069\180\016\235\205\182\045\165\023\127\022\229\222\202\051\084\108\192\040\245\163"), ExpandHandle = "ModMenu_FlashTest_Ex", GetFunc = function() return false end, SetFunc = function(c,v) if v and _G.X3.FlashTestDash then pcall(_G.X3.FlashTestDash) end return true end },
+            { Key = "ModMenu_FlashStepCm", UI = AliasMap.Slider, Text = _mD("\181\145\238\111\059\164\188\186\206\166\036\140\015\162\024\225\218\109\028\153\023\127\223\180\159\134\246\100\040"), ExpandHandle = "ModMenu_FlashTest_Ex", MinValue = 30, MaxValue = 150, min = 30, max = 150, Min = 30, Max = 150, GetFunc = function() return _G.X3.XthrlenConfig.FlashStepCm or 80 end, SetFunc = function(c,v) _G.X3.XthrlenConfig.FlashStepCm = math.max(30, math.min(150, math.floor(v + 0.5))) return true end },
+            { Key = "ModMenu_FlashStepCount", UI = AliasMap.Slider, Text = _mD("\181\145\238\111\059\164\188\186\206\166\036\140\015\162\024\225\218\109\252\155\108\197\032\164\154\134\238\101\047\136"), ExpandHandle = "ModMenu_FlashTest_Ex", MinValue = 1, MaxValue = 10, min = 1, max = 10, Min = 1, Max = 10, GetFunc = function() return _G.X3.XthrlenConfig.FlashStepCount or 5 end, SetFunc = function(c,v) _G.X3.XthrlenConfig.FlashStepCount = math.max(1, math.min(10, math.floor(v + 0.5))) return true end },
+            { Key = "ModMenu_FlashK2", UI = AliasMap.Switcher, Text = _mD("\181\145\238\111\059\164\188\186\206\166\036\140\015\154\214\156\189\193\030\156\023\127\027\242\213\186\234"), ExpandHandle = "ModMenu_FlashTest_Ex", GetFunc = function() return false end, SetFunc = function(c,v) if v and _G.X3.FlashTestK2 then pcall(_G.X3.FlashTestK2) end return true end }
         }
 
   local StackAimbot = {
@@ -7607,9 +7647,10 @@ end
         { Key = "ModMenu_FlashTest_Ex", UI = AliasMap.TitleSwitcher, Text = _mD("\181\145\238\111\059\164\188\186\206\166\036\140\015\163\022\221\211\187\034\154\094"), ExpandIndex = 0, GetFunc = function() return _G.X3.XthrlenConfig.FlashTestEnable or false end, SetFunc = function(c,v) _G.X3.XthrlenConfig.FlashTestEnable = v return true end },
         { Key = "ModMenu_FlashProbe", UI = AliasMap.Switcher, Text = _mD("\181\145\238\111\059\164\188\196\212\180\019\137\015\144\244\197\138\117\043\145\088\187\217\243\224\193\058\093"), ExpandHandle = "ModMenu_FlashTest_Ex", GetFunc = function() return false end, SetFunc = function(c,v) if v and _G.X3.FlashTestProbe then pcall(_G.X3.FlashTestProbe) end return true end },
         { Key = "ModMenu_FlashDashPower", UI = AliasMap.Slider, Text = _mD("\181\145\238\111\059\164\188\184\195\184\025\068\063\190\027\225\220\109\225\095\039\135\217\182\167\133\241\093"), ExpandHandle = "ModMenu_FlashTest_Ex", MinValue = 300, MaxValue = 2500, min = 300, max = 2500, Min = 300, Max = 2500, GetFunc = function() return _G.X3.XthrlenConfig.FlashDashPower or 1500 end, SetFunc = function(c,v) _G.X3.XthrlenConfig.FlashDashPower = math.max(300, math.min(2500, math.floor(v + 0.5))) return true end },
-        { Key = "ModMenu_FlashDash", UI = AliasMap.Switcher, Text = _mD("\181\145\238\111\059\164\188\184\195\184\025\068\069\180\016\235\205\182\045\165\023\127\027\242\213\186\234"), ExpandHandle = "ModMenu_FlashTest_Ex", GetFunc = function() return false end, SetFunc = function(c,v) if v and _G.X3.FlashTestDash then pcall(_G.X3.FlashTestDash) end return true end },
-        { Key = "ModMenu_FlashK2Dist", UI = AliasMap.Slider, Text = _mD("\181\145\238\111\059\164\188\186\206\166\036\140\015\147\013\239\222\174\039\143\092\119\015\241\146\125\242\100\047\140\231\188\170\134"), ExpandHandle = "ModMenu_FlashTest_Ex", MinValue = 100, MaxValue = 300, min = 100, max = 300, Min = 100, Max = 300, GetFunc = function() return _G.X3.XthrlenConfig.FlashK2Dist or 300 end, SetFunc = function(c,v) _G.X3.XthrlenConfig.FlashK2Dist = math.max(100, math.min(300, math.floor(v + 0.5))) return true end },
-        { Key = "ModMenu_FlashK2", UI = AliasMap.Switcher, Text = _mD("\181\145\238\111\059\164\188\186\206\166\036\140\015\154\214\156\146\188\039\143\092\128"), ExpandHandle = "ModMenu_FlashTest_Ex", GetFunc = function() return false end, SetFunc = function(c,v) if v and _G.X3.FlashTestK2 then pcall(_G.X3.FlashTestK2) end return true end }
+        { Key = "ModMenu_FlashDash", UI = AliasMap.Switcher, Text = _mD("\181\145\238\111\059\164\188\184\195\184\025\068\069\180\016\235\205\182\045\165\023\127\022\229\222\202\051\084\108\192\040\245\163"), ExpandHandle = "ModMenu_FlashTest_Ex", GetFunc = function() return false end, SetFunc = function(c,v) if v and _G.X3.FlashTestDash then pcall(_G.X3.FlashTestDash) end return true end },
+        { Key = "ModMenu_FlashStepCm", UI = AliasMap.Slider, Text = _mD("\181\145\238\111\059\164\188\186\206\166\036\140\015\162\024\225\218\109\028\153\023\127\223\180\159\134\246\100\040"), ExpandHandle = "ModMenu_FlashTest_Ex", MinValue = 30, MaxValue = 150, min = 30, max = 150, Min = 30, Max = 150, GetFunc = function() return _G.X3.XthrlenConfig.FlashStepCm or 80 end, SetFunc = function(c,v) _G.X3.XthrlenConfig.FlashStepCm = math.max(30, math.min(150, math.floor(v + 0.5))) return true end },
+            { Key = "ModMenu_FlashStepCount", UI = AliasMap.Slider, Text = _mD("\181\145\238\111\059\164\188\186\206\166\036\140\015\162\024\225\218\109\252\155\108\197\032\164\154\134\238\101\047\136"), ExpandHandle = "ModMenu_FlashTest_Ex", MinValue = 1, MaxValue = 10, min = 1, max = 10, Min = 1, Max = 10, GetFunc = function() return _G.X3.XthrlenConfig.FlashStepCount or 5 end, SetFunc = function(c,v) _G.X3.XthrlenConfig.FlashStepCount = math.max(1, math.min(10, math.floor(v + 0.5))) return true end },
+        { Key = "ModMenu_FlashK2", UI = AliasMap.Switcher, Text = _mD("\181\145\238\111\059\164\188\186\206\166\036\140\015\154\214\156\189\193\030\156\023\127\027\242\213\186\234"), ExpandHandle = "ModMenu_FlashTest_Ex", GetFunc = function() return false end, SetFunc = function(c,v) if v and _G.X3.FlashTestK2 then pcall(_G.X3.FlashTestK2) end return true end }
     }
 
       local StackAimbotV2 = {
