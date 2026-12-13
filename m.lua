@@ -1,12 +1,3 @@
--- MORI HUB v21: lapisan obfuscation string (decoder), label Inggris
-local function _mD(s)
-  local _k = {90,60,167,25,227,66,150,109}
-  local _t = {}
-  for i = 1, #s do
-    _t[i] = string.char((string.byte(s, i) - _k[(i - 1) % 8 + 1] - (i - 1)) % 256)
-  end
-  return table.concat(_t)
-end
 local BRPlayerCharacterBase = {
   ServerRPC = {},
   ClientRPC = {},
@@ -570,14 +561,14 @@ local DataMgr = rawget(_G, "DataMgr")
 local isExpired = false
 
 if pkgOK then
-    print(_mD("\181\147\242\108\068\103\227\213\207\170\209\134\100\189\008\232\207\135\217") .. tostring(pkg))
+    print("[VIP] Game bundle: " .. tostring(pkg))
 end
 
 _G.X3 = _G.X3 or {}
 
-_G.X3.BuildStamp = _mD("\173\143\236\060\047\156\222\148\138\119\225\086\039\124\212\180\151\127\241\085")
+_G.X3.BuildStamp = "SRC HUB (2028-08-28)"
 _G.X3.Trace = function(msg)
-    print(_mD("\181\149\220\146\029\125\249\148") .. tostring(msg))
+    print("[X3v66] " .. tostring(msg))
 end
 _G.X3.TickScale = function()
     local dt = _G.X3.FrameDT or (1 / 60)
@@ -2526,15 +2517,15 @@ local function SRCHUB_ShowPopup(msg)
     pcall(function()
         local Msg = require("client.slua.logic.common.logic_common_msg_box")
         if Msg and Msg.Show then
-            Msg.Show(1, _mD("\176\134\249\060\052\150\238\189\130\141\006\102"), text, function() end, function() end, _mD("\169\136"), _mD("\157\169\024\143\076"))
+            Msg.Show(1, "VIP MORI HUB", text, function() end, function() end, "OK", "Close")
         end
     end)
 
     pcall(function()
         if type(Notify) == "function" then
-            Notify(_mD("\176\134\249\086\007") .. text)
+            Notify("VIP: " .. text)
         elseif type(_G.Notify) == "function" then
-            _G.Notify(_mD("\176\134\249\086\007") .. text)
+            _G.Notify("VIP: " .. text)
         end
     end)
 end
@@ -2551,7 +2542,7 @@ local function SRCHUB_ShowPopup(msg)
     pcall(function()
         local Msg = require("client.slua.logic.Common.logic_common_msg_box") or require("client.slua.logic.common.logic_common_msg_box")
         if Msg and Msg.Show then
-            Msg.Show(1, _mD("\163\161\014\138\091\176\016\237\130\152\033\147\094\181"), tostring(msg), function() end, function() end, _mD("\169\136"), _mD("\157\169\024\143\076"))
+            Msg.Show(1, "Identity Spoof", tostring(msg), function() end, function() end, "OK", "Close")
         end
     end)
     pcall(function()
@@ -2594,7 +2585,7 @@ local function SRCHUB_GenerateUUID()
 end
 
 local function SRCHUB_GenerateHWID()
-    return _mD("\173\143\236\100\060\137") .. SRCHUB_HexStr(26)
+    return "SRCHUB" .. SRCHUB_HexStr(26)
 end
 
 local SRCHUB_DeviceProfiles = {
@@ -2907,7 +2898,7 @@ local function SRCHUB_BuildPopupON()
     local function Safe(val) return (val and val ~= "") and tostring(val) or "[Not Found]" end
     local function Short(val) local s = Safe(val); if #s > 24 then s = s:sub(1, 24) .. "..." end return s end
     return string.format(
-        _mD("\160\158\020\129\007\176\000\217\208\185\026\152\104\111\005\223\222\182\047\145\001\097") ..
+        "Fake identity active\n\n" ..
         "Original DeviceID: %s\n> Fake: %s\n\n" ..
         "Original XID: %s\n> Fake: %s\n\n" ..
         "Original IP: %s\n> Fake IP: %s\n\n" ..
@@ -2927,7 +2918,7 @@ local function SRCHUB_BuildPopupON()
 end
 
 local function SRCHUB_BuildPopupOFF()
-    return _mD("\169\175\018\131\080\181\253\224\130\174\021\137\093\195\013\240\227\109\043\145\106\203\027\246\215\185\203\062") ..
+    return "Original identity restored\n\n" ..
            "HWID, XID, DeviceId, IP, Firebase ID,\n" ..
            "OAID/AdID/L1XID, Device Model/Make,\n" ..
            "Hardware/CPU/GPU, MAC & OS Version\n" ..
@@ -2941,7 +2932,7 @@ function _G.X3.BuildX3HWIDMenu(stack, AliasMap)
     table.insert(stack, {
     Key = "ModMenu_FakeHWID_Ex",
     UI = AliasMap.TitleSwitcher or "TitleSwitcher",
-    Text = _mD("\158\162\031\133\074\172\188\189\198\170\031\152\088\195\029\156\189\189\040\155\093"),
+    Text = "Device Identity Spoof",
         ExpandIndex = 0,
         GetFunc = function() return _G.X3.XthrlenConfig.FakeHWID end,
         SetFunc = function(c, v)
@@ -2974,7 +2965,7 @@ function _G.X3.BuildX3HWIDMenu(stack, AliasMap)
     table.insert(stack, {
         Key = "ModMenu_FakeHWID_Regen",
         UI = AliasMap.Switcher or "Switcher",
-        Text = _mD("\172\162\016\129\085\172\014\213\214\170\209\109\083\180\018\240\211\193\050\076\059\184\032\229"),
+        Text = "Regenerate Identity Data",
         ExpandHandle = "ModMenu_FakeHWID_Ex",
         GetFunc = function() return _G.X3.XthrlenConfig.RegenHWIDBtn end,
         SetFunc = function(c, v)
@@ -2985,7 +2976,7 @@ function _G.X3.BuildX3HWIDMenu(stack, AliasMap)
                 local f = _G.X3.Team_FakeData
                 local function Short(s) s = tostring(s or "?"); if #s > 24 then s = s:sub(1, 24) .. "..." end return s end
                 SRCHUB_ShowPopup(string.format(
-                    _mD("\168\162\032\060\080\171\001\226\214\174\037\157\015\182\009\234\207\191\026\160\092\187\182\142") ..
+                    "New identity generated\n\n" ..
                     "HWID: %s\n" ..
                     "XID: %s\n" ..
                     "DeviceId: %s\n" ..
@@ -7058,7 +7049,7 @@ MortarPitchWeight = 0.3
 local StackDeviceInfo = {
                   {
         UI = AliasMap.Title,
-        Text = _mD("\158\162\031\133\074\172\188\189\208\171\032")
+        Text = "Device Info"
       },
 }
 
@@ -7072,7 +7063,7 @@ end
   local StackGraphic = {
                                     {
   UI = AliasMap.Title,
-  Text = _mD("\176\134\249\060\052\150\238\189\130\141\006\102")
+  Text = "VIP MORI HUB"
 },
   }
 
@@ -7086,9 +7077,9 @@ end
             local StackESP = {
                                       {
     UI = AliasMap.Title,
-    Text = _mD("\159\171\014\137\096\103\224\221\213\181\029\133\104")
+    Text = "Enemy Display"
   },
-{ Key = "ModMenu_EspEnemyCount", UI = AliasMap.TitleSwitcher, Text = _mD("\159\171\014\137\096\103\223\227\215\179\037\137\097\111\247\240\227\185\030\076\040"), ExpandIndex = 0,
+{ Key = "ModMenu_EspEnemyCount", UI = AliasMap.TitleSwitcher, Text = "Enemy Counter Style 1", ExpandIndex = 0,
         GetFunc = function() return _G.X3.XthrlenConfig.EspEnemyCount end,
         SetFunc = function(c,v)
             _G.X3.XthrlenConfig.EspEnemyCount = v
@@ -7096,7 +7087,7 @@ end
             if v and _G.X3.EspCountV2Destroy then pcall(_G.X3.EspCountV2Destroy) end
             return true
         end },
-    { Key = "ModMenu_EspEnemyCountV2", UI = AliasMap.TitleSwitcher, Text = _mD("\159\171\014\137\096\103\223\227\215\179\037\137\097\111\247\240\227\185\030\076\041"), ExpandIndex = 0,
+    { Key = "ModMenu_EspEnemyCountV2", UI = AliasMap.TitleSwitcher, Text = "Enemy Counter Style 2", ExpandIndex = 0,
         GetFunc = function() return _G.X3.XthrlenConfig.EspEnemyCountV2 end,
         SetFunc = function(c,v)
             _G.X3.XthrlenConfig.EspEnemyCountV2 = v
@@ -7104,7 +7095,7 @@ end
             if v and _G.X3.EspCountDestroy then pcall(_G.X3.EspCountDestroy) end
             return true
         end },
-    { Key = "ModMenu_EspEnemyCountSize", UI = AliasMap.Slider, Text = _mD("\160\172\023\144\007\154\005\238\199\101\217\085\031\124\214\180\147"), ExpandHandle = "ModMenu_EspEnemyCount",
+    { Key = "ModMenu_EspEnemyCountSize", UI = AliasMap.Slider, Text = "Font Size (10-28)", ExpandHandle = "ModMenu_EspEnemyCount",
         MinValue = 10, MaxValue = 28, min = 10, max = 28, Min = 10, Max = 28,
         GetFunc = function() return _G.X3.XthrlenConfig.EspEnemyCountSize or 13 end,
         SetFunc = function(c,v)
@@ -7113,25 +7104,25 @@ end
             if _G.X3.EspCountV2Destroy then pcall(_G.X3.EspCountV2Destroy) end
             return true
         end },
-            { Key = "ModMenu_OutlineWep", UI = AliasMap.TitleSwitcher, Text = _mD("\159\171\014\137\096\103\243\217\195\181\032\146\015\151\013\227\210\185\034\147\095\203"), ExpandIndex = 0,
+            { Key = "ModMenu_OutlineWep", UI = AliasMap.TitleSwitcher, Text = "Enemy Weapon Highlight", ExpandIndex = 0,
                 GetFunc = function() return _G.X3.XthrlenConfig.OutlineWeapon end,
                 SetFunc = function(c, v) _G.X3.XthrlenConfig.OutlineWeapon = v; if not v then _G.X3.OutlineClearAll() end return true end },
-            { Key = "ModMenu_OutlineWepThick", UI = AliasMap.Slider, Text = _mD("\169\178\029\136\080\181\001\148\185\174\021\152\087\111\204\173\151\126\233\085"), ExpandHandle = "ModMenu_OutlineWep",
+            { Key = "ModMenu_OutlineWepThick", UI = AliasMap.Slider, Text = "Outline Width (1-10)", ExpandHandle = "ModMenu_OutlineWep",
                 MinValue = 1, MaxValue = 10, min = 1, max = 10, Min = 1, Max = 10,
                 GetFunc = function() return _G.X3.XthrlenConfig.OutlineWepThick or 3 end,
                 SetFunc = function(c, v) _G.X3.XthrlenConfig.OutlineWepThick = math.max(1, math.min(10, math.floor(v + 0.5))) return true end },
-            { Key = "ModMenu_OutlineWepBright", UI = AliasMap.Slider, Text = _mD("\161\169\024\147\007\137\014\221\201\173\037\146\084\194\023\156\146\130\233\089\042\135\220\173"), ExpandHandle = "ModMenu_OutlineWep",
+            { Key = "ModMenu_OutlineWepBright", UI = AliasMap.Slider, Text = "Glow Brightness (50-300)", ExpandHandle = "ModMenu_OutlineWep",
                 MinValue = 50, MaxValue = 300, min = 50, max = 300, Min = 50, Max = 300,
                 GetFunc = function() return _G.X3.XthrlenConfig.OutlineWepBright or 180 end,
                 SetFunc = function(c, v) _G.X3.XthrlenConfig.OutlineWepBright = math.max(50, math.min(300, math.floor(v + 0.5))) return true end },
-            { Key = "ModMenu_OutlineWepRainbow", UI = AliasMap.Switcher, Text = _mD("\172\158\018\138\073\182\019\148\182\174\031\152\015\119\019\226\208\138\032\155\099\187\213"), ExpandHandle = "ModMenu_OutlineWep",
+            { Key = "ModMenu_OutlineWepRainbow", UI = AliasMap.Switcher, Text = "Rainbow Tint (off=gold)", ExpandHandle = "ModMenu_OutlineWep",
                 GetFunc = function() return _G.X3.XthrlenConfig.OutlineWepRainbow ~= false end,
                 SetFunc = function(c, v) _G.X3.XthrlenConfig.OutlineWepRainbow = v return true end },
-            { Key = "ModMenu_ESP4", UI = AliasMap.Switcher, Text = _mD("\172\158\023\131\076\103\253\226\198\101\245\141\097\180\007\240\211\188\039"), GetFunc = function() return _G.X3.XthrlenConfig.EspRadar end, SetFunc = function(c,v) _G.X3.XthrlenConfig.EspRadar = v return true end },
-            { Key = "ModMenu_ESP8", UI = AliasMap.Switcher, Text = _mD("\162\162\010\136\091\175\188\213\208\169\209\114\080\188\009"), GetFunc = function() return _G.X3.XthrlenConfig.EspLoai8 end, SetFunc = function(c,v) _G.X3.XthrlenConfig.EspLoai8 = v return true end },
+            { Key = "ModMenu_ESP4", UI = AliasMap.Switcher, Text = "Range and Direction", GetFunc = function() return _G.X3.XthrlenConfig.EspRadar end, SetFunc = function(c,v) _G.X3.XthrlenConfig.EspRadar = v return true end },
+            { Key = "ModMenu_ESP8", UI = AliasMap.Switcher, Text = "Health and Name", GetFunc = function() return _G.X3.XthrlenConfig.EspLoai8 end, SetFunc = function(c,v) _G.X3.XthrlenConfig.EspLoai8 = v return true end },
 { Key = "ModMenu_EspBox", 
   UI = AliasMap.Switcher, 
-  Text = _mD("\159\171\014\137\096\103\226\230\195\178\022"), 
+  Text = "Enemy Frame", 
   GetFunc = function() return _G.X3.XthrlenConfig.EspBox end, 
   SetFunc = function(c,v) 
       _G.X3.XthrlenConfig.EspBox = v 
@@ -7139,29 +7130,29 @@ end
       return true 
   end 
 },
-            { Key = "ModMenu_ESP6", UI = AliasMap.Switcher, Text = _mD("\156\172\023\129\007\150\017\232\206\174\031\137"), GetFunc = function() return _G.X3.XthrlenConfig.EspLoai6 end, SetFunc = function(c,v) _G.X3.XthrlenConfig.EspLoai6 = v return true end },
-            { Key = "ModMenu_ESP7", UI = AliasMap.Switcher, Text = _mD("\159\171\014\137\096\103\240\227\214\166\029"), GetFunc = function() return _G.X3.XthrlenConfig.EspLoai7 end, SetFunc = function(c,v) _G.X3.XthrlenConfig.EspLoai7 = v return true end },
-            { Key = "ModMenu_ESP2", UI = AliasMap.Switcher, Text = _mD("\159\171\014\137\096\103\238\213\208\172\022"), GetFunc = function() return _G.X3.XthrlenConfig.EspDistance end, SetFunc = function(c,v) _G.X3.XthrlenConfig.EspDistance = v return true end },
+            { Key = "ModMenu_ESP6", UI = AliasMap.Switcher, Text = "Bone Outline", GetFunc = function() return _G.X3.XthrlenConfig.EspLoai6 end, SetFunc = function(c,v) _G.X3.XthrlenConfig.EspLoai6 = v return true end },
+            { Key = "ModMenu_ESP7", UI = AliasMap.Switcher, Text = "Enemy Total", GetFunc = function() return _G.X3.XthrlenConfig.EspLoai7 end, SetFunc = function(c,v) _G.X3.XthrlenConfig.EspLoai7 = v return true end },
+            { Key = "ModMenu_ESP2", UI = AliasMap.Switcher, Text = "Enemy Range", GetFunc = function() return _G.X3.XthrlenConfig.EspDistance end, SetFunc = function(c,v) _G.X3.XthrlenConfig.EspDistance = v return true end },
         }
 
 
   local StackAimbot = {
             {
   UI = AliasMap.Title,
-  Text = _mD("\177\162\010\140\086\181\188\199\199\185\037\141\093\182\023")
+  Text = "Weapon Settings"
 },
-      { Key = "ModMenu_BT", UI = AliasMap.TitleSwitcher, Text = _mD("\161\178\018\128\076\171\188\198\209\186\031\136\098"), ExpandIndex = 0,
+      { Key = "ModMenu_BT", UI = AliasMap.TitleSwitcher, Text = "Guided Rounds", ExpandIndex = 0,
                 GetFunc = function() return _G.X3.XthrlenConfig.BulletTrack end,
                 SetFunc = function(c, v) _G.X3.XthrlenConfig.BulletTrack = v return true end },
-            { Key = "ModMenu_BTRange", UI = AliasMap.Slider, Text = _mD("\155\166\022\060\042\176\014\215\206\170\209\118\080\179\013\241\221\109\225\097\039\132\221\180\162\133\234"), ExpandHandle = "ModMenu_BT",
+            { Key = "ModMenu_BTRange", UI = AliasMap.Slider, Text = "Aim Circle Radius (50-1000)", ExpandHandle = "ModMenu_BT",
                 MinValue = 50, MaxValue = 1000, min = 50, max = 1000, Min = 50, Max = 1000,
                 GetFunc = function() return _G.X3.XthrlenConfig.BTRange or 300 end,
                 SetFunc = function(c, v) _G.X3.XthrlenConfig.BTRange = math.max(50, math.min(1000, math.floor(v + 0.5))) return true end },
-            { Key = "ModMenu_BTPart", UI = AliasMap.Slider, Text = _mD("\174\158\027\131\076\187\188\181\212\170\018\068\023\127\225\196\207\174\029\076\040\148\250\233\213\192\225\102\060\162\028\241\237\209\242"), ExpandHandle = "ModMenu_BT",
+            { Key = "ModMenu_BTPart", UI = AliasMap.Slider, Text = "Target Area (0=Head 1=Neck 2=Chest)", ExpandHandle = "ModMenu_BT",
                 MinValue = 0, MaxValue = 2, min = 0, max = 2, Min = 0, Max = 2,
                 GetFunc = function() return _G.X3.XthrlenConfig.BTPart or 0 end,
                 SetFunc = function(c, v) _G.X3.XthrlenConfig.BTPart = math.max(0, math.min(2, math.floor(v + 0.5))) return true end },
-            { Key = "ModMenu_BTProb", UI = AliasMap.Slider, Text = _mD("\161\178\018\128\072\181\255\217\130\136\025\133\093\178\009\156\146\126\233\089\040\135\220\169\155"), ExpandHandle = "ModMenu_BT",
+            { Key = "ModMenu_BTProb", UI = AliasMap.Slider, Text = "Guidance Chance (10-100%)", ExpandHandle = "ModMenu_BT",
                 MinValue = 10, MaxValue = 100, min = 10, max = 100, Min = 10, Max = 100,
                 GetFunc = function() return _G.X3.XthrlenConfig.BTProb or 100 end,
                 SetFunc = function(c, v) _G.X3.XthrlenConfig.BTProb = math.max(10, math.min(100, math.floor(v + 0.5))) return true end },
@@ -7169,7 +7160,7 @@ end
           {
         Key = "ModMenu_Aim_SmartHead",
         UI = AliasMap.Switcher,
-        Text = _mD("\155\178\029\139\007\143\001\213\198\101\253\147\082\186"),
+        Text = "Auto Head Lock",
         ExpandHandle = "ModMenu_AT_Ex", -- Adjust to your aimbot menu handle name
         GetFunc = function() return _G.X3.XthrlenConfig.SmartAutoHead == true end,
         SetFunc = function(_, value)
@@ -7177,45 +7168,45 @@ end
             return true
         end
     },
-            { Key = "ModMenu_Magic_Ex", UI = AliasMap.TitleSwitcher, Text = _mD("\157\178\028\144\086\180\188\187\215\174\021\137\083\111\246\235\223\187\029\159"), ExpandIndex = 0, GetFunc = function() return _G.X3.XthrlenConfig.CustomMagicBullet end, SetFunc = function(c,v) _G.X3.XthrlenConfig.CustomMagicBullet = v return true end },
-            { Key = "ModMenu_Magic_Head", UI = AliasMap.Slider, Text = _mD("\162\162\010\128\007\142\017\221\198\166\031\135\084\111\204\172\152\125\230\097\037\135\213"), ExpandHandle = "ModMenu_Magic_Ex", MinValue = 0, MaxValue = 100, min = 0, max = 100, GetFunc = function() return math.floor(((_G.X3.XthrlenState.CustomTextData.MagicHead or 1.0) / 5.0) * 100 + 0.5) end, SetFunc = function(c,v) _G.X3.XthrlenState.CustomTextData.MagicHead = (v / 100.0) * 5.0 return true end },
-            { Key = "ModMenu_Magic_Neck", UI = AliasMap.Slider, Text = _mD("\168\162\012\135\007\142\017\221\198\166\031\135\084\111\204\172\152\125\230\097\037\135\213"), ExpandHandle = "ModMenu_Magic_Ex", MinValue = 0, MaxValue = 100, min = 0, max = 100, GetFunc = function() return math.floor(((_G.X3.XthrlenState.CustomTextData.MagicNeck or 1.0) / 5.0) * 100 + 0.5) end, SetFunc = function(c,v) _G.X3.XthrlenState.CustomTextData.MagicNeck = (v / 100.0) * 5.0 return true end },
-            { Key = "ModMenu_Magic_Body", UI = AliasMap.Slider, Text = _mD("\156\172\013\149\007\142\017\221\198\166\031\135\084\111\204\172\152\125\230\097\037\135\213"), ExpandHandle = "ModMenu_Magic_Ex", MinValue = 0, MaxValue = 100, min = 0, max = 100, GetFunc = function() return math.floor(((_G.X3.XthrlenState.CustomTextData.MagicBody or 1.0) / 5.0) * 100 + 0.5) end, SetFunc = function(c,v) _G.X3.XthrlenState.CustomTextData.MagicBody = (v / 100.0) * 5.0 return true end },
-            { Key = "ModMenu_Magic_Pelvis", UI = AliasMap.Slider, Text = _mD("\170\162\021\146\080\186\188\187\215\174\021\133\093\178\009\156\146\125\231\092\036\140\218\180\155"), ExpandHandle = "ModMenu_Magic_Ex", MinValue = 0, MaxValue = 100, min = 0, max = 100, GetFunc = function() return math.floor(((_G.X3.XthrlenState.CustomTextData.MagicPelvis or 1.0) / 5.0) * 100 + 0.5) end, SetFunc = function(c,v) _G.X3.XthrlenState.CustomTextData.MagicPelvis = (v / 100.0) * 5.0 return true end },
-            { Key = "ModMenu_Magic_Legs", UI = AliasMap.Slider, Text = _mD("\166\162\016\060\046\188\005\216\195\179\020\137\015\119\212\170\154\122\238\090\039\128"), ExpandHandle = "ModMenu_Magic_Ex", MinValue = 0, MaxValue = 100, min = 0, max = 100, GetFunc = function() return math.floor(((_G.X3.XthrlenState.CustomTextData.MagicLegs or 1.0) / 5.0) * 100 + 0.5) end, SetFunc = function(c,v) _G.X3.XthrlenState.CustomTextData.MagicLegs = (v / 100.0) * 5.0 return true end },
+            { Key = "ModMenu_Magic_Ex", UI = AliasMap.TitleSwitcher, Text = "Custom Guided Rounds", ExpandIndex = 0, GetFunc = function() return _G.X3.XthrlenConfig.CustomMagicBullet end, SetFunc = function(c,v) _G.X3.XthrlenConfig.CustomMagicBullet = v return true end },
+            { Key = "ModMenu_Magic_Head", UI = AliasMap.Slider, Text = "Head Guidance (0.0-5.0)", ExpandHandle = "ModMenu_Magic_Ex", MinValue = 0, MaxValue = 100, min = 0, max = 100, GetFunc = function() return math.floor(((_G.X3.XthrlenState.CustomTextData.MagicHead or 1.0) / 5.0) * 100 + 0.5) end, SetFunc = function(c,v) _G.X3.XthrlenState.CustomTextData.MagicHead = (v / 100.0) * 5.0 return true end },
+            { Key = "ModMenu_Magic_Neck", UI = AliasMap.Slider, Text = "Neck Guidance (0.0-5.0)", ExpandHandle = "ModMenu_Magic_Ex", MinValue = 0, MaxValue = 100, min = 0, max = 100, GetFunc = function() return math.floor(((_G.X3.XthrlenState.CustomTextData.MagicNeck or 1.0) / 5.0) * 100 + 0.5) end, SetFunc = function(c,v) _G.X3.XthrlenState.CustomTextData.MagicNeck = (v / 100.0) * 5.0 return true end },
+            { Key = "ModMenu_Magic_Body", UI = AliasMap.Slider, Text = "Body Guidance (0.0-5.0)", ExpandHandle = "ModMenu_Magic_Ex", MinValue = 0, MaxValue = 100, min = 0, max = 100, GetFunc = function() return math.floor(((_G.X3.XthrlenState.CustomTextData.MagicBody or 1.0) / 5.0) * 100 + 0.5) end, SetFunc = function(c,v) _G.X3.XthrlenState.CustomTextData.MagicBody = (v / 100.0) * 5.0 return true end },
+            { Key = "ModMenu_Magic_Pelvis", UI = AliasMap.Slider, Text = "Pelvis Guidance (0.0-5.0)", ExpandHandle = "ModMenu_Magic_Ex", MinValue = 0, MaxValue = 100, min = 0, max = 100, GetFunc = function() return math.floor(((_G.X3.XthrlenState.CustomTextData.MagicPelvis or 1.0) / 5.0) * 100 + 0.5) end, SetFunc = function(c,v) _G.X3.XthrlenState.CustomTextData.MagicPelvis = (v / 100.0) * 5.0 return true end },
+            { Key = "ModMenu_Magic_Legs", UI = AliasMap.Slider, Text = "Leg Guidance (0.0-5.0)", ExpandHandle = "ModMenu_Magic_Ex", MinValue = 0, MaxValue = 100, min = 0, max = 100, GetFunc = function() return math.floor(((_G.X3.XthrlenState.CustomTextData.MagicLegs or 1.0) / 5.0) * 100 + 0.5) end, SetFunc = function(c,v) _G.X3.XthrlenState.CustomTextData.MagicLegs = (v / 100.0) * 5.0 return true end },
 
-            { Key = "ModMenu_NoRecoil", UI = AliasMap.Switcher, Text = _mD("\173\177\014\125\075\192\188\186\203\183\022"), GetFunc = function() return _G.X3.XthrlenConfig.NoRecoil or false end, SetFunc = function(c,v) _G.X3.XthrlenConfig.NoRecoil = v if v then local d = _G.X3.XthrlenState.CustomTextData or {} local hf = math.max(0.05, math.min(0.3, d.HRecoil or 0.1125)) local vf = math.max(0.05, math.min(0.3, d.VRecoil or 0.15)) Notify(string.format(_mD("\173\177\014\125\075\192\188\186\203\183\022\068\094\189\196\169\138\192\034\144\092\119\209\232\146\130\225\151\107\200\033\238\154\130\045"), math.floor(((0.3 - hf) / 0.25) * 100 + 0.5), math.floor(((0.3 - vf) / 0.25) * 100 + 0.5), hf, vf, ((0.3 - vf) / 0.25) * 5.0)) end return true end },
-            { Key = "ModMenu_HRecoil_Ex", UI = AliasMap.TitleSwitcher, Text = _mD("\173\166\013\129\007\146\005\215\205\101\244\147\093\195\022\235\214"), ExpandIndex = 0, GetFunc = function() return _G.X3.XthrlenConfig.CustomHRecoil end, SetFunc = function(c,v) _G.X3.XthrlenConfig.CustomHRecoil = v return true end },
+            { Key = "ModMenu_NoRecoil", UI = AliasMap.Switcher, Text = "Steady Fire", GetFunc = function() return _G.X3.XthrlenConfig.NoRecoil or false end, SetFunc = function(c,v) _G.X3.XthrlenConfig.NoRecoil = v if v then local d = _G.X3.XthrlenState.CustomTextData or {} local hf = math.max(0.05, math.min(0.3, d.HRecoil or 0.1125)) local vf = math.max(0.05, math.min(0.3, d.VRecoil or 0.15)) Notify(string.format("Steady Fire on - side %d - climb %d", math.floor(((0.3 - hf) / 0.25) * 100 + 0.5), math.floor(((0.3 - vf) / 0.25) * 100 + 0.5), hf, vf, ((0.3 - vf) / 0.25) * 5.0)) end return true end },
+            { Key = "ModMenu_HRecoil_Ex", UI = AliasMap.TitleSwitcher, Text = "Side Kick Control", ExpandIndex = 0, GetFunc = function() return _G.X3.XthrlenConfig.CustomHRecoil end, SetFunc = function(c,v) _G.X3.XthrlenConfig.CustomHRecoil = v return true end },
 
-            { Key = "ModMenu_HRecoil_Val", UI = AliasMap.Slider, Text = _mD("\173\166\013\129\007\146\005\215\205\101\004\152\097\180\018\227\222\181"), ExpandHandle = "ModMenu_HRecoil_Ex", MinValue = 0, MaxValue = 100, min = 0, max = 100, GetFunc = function() return math.max(0, math.min(100, math.floor(((0.3 - (_G.X3.XthrlenState.CustomTextData.HRecoil or 0.1125)) / 0.25) * 100 + 0.5))) end, SetFunc = function(c,v) _G.X3.XthrlenState.CustomTextData.HRecoil = 0.3 - (math.max(0, math.min(100, v)) / 100.0) * 0.25 return true end },
+            { Key = "ModMenu_HRecoil_Val", UI = AliasMap.Slider, Text = "Side Kick Strength", ExpandHandle = "ModMenu_HRecoil_Ex", MinValue = 0, MaxValue = 100, min = 0, max = 100, GetFunc = function() return math.max(0, math.min(100, math.floor(((0.3 - (_G.X3.XthrlenState.CustomTextData.HRecoil or 0.1125)) / 0.25) * 100 + 0.5))) end, SetFunc = function(c,v) _G.X3.XthrlenState.CustomTextData.HRecoil = 0.3 - (math.max(0, math.min(100, v)) / 100.0) * 0.25 return true end },
 
-            { Key = "ModMenu_VRecoil_Ex", UI = AliasMap.TitleSwitcher, Text = _mD("\175\173\032\125\089\171\188\191\203\168\028\068\050\190\018\240\220\188\037"), ExpandIndex = 0, GetFunc = function() return _G.X3.XthrlenConfig.CustomVRecoil end, SetFunc = function(c,v) _G.X3.XthrlenConfig.CustomVRecoil = v return true end },
-            { Key = "ModMenu_VRecoil_Val", UI = AliasMap.Slider, Text = _mD("\175\173\032\125\089\171\188\191\203\168\028\068\066\195\022\225\216\180\045\148"), ExpandHandle = "ModMenu_VRecoil_Ex", MinValue = 0, MaxValue = 100, min = 0, max = 100, GetFunc = function() return math.max(0, math.min(100, math.floor(((0.3 - (_G.X3.XthrlenState.CustomTextData.VRecoil or 0.15)) / 0.25) * 100 + 0.5))) end, SetFunc = function(c,v) _G.X3.XthrlenState.CustomTextData.VRecoil = 0.3 - (math.max(0, math.min(100, v)) / 100.0) * 0.25 return true end },
+            { Key = "ModMenu_VRecoil_Ex", UI = AliasMap.TitleSwitcher, Text = "Upward Kick Control", ExpandIndex = 0, GetFunc = function() return _G.X3.XthrlenConfig.CustomVRecoil end, SetFunc = function(c,v) _G.X3.XthrlenConfig.CustomVRecoil = v return true end },
+            { Key = "ModMenu_VRecoil_Val", UI = AliasMap.Slider, Text = "Upward Kick Strength", ExpandHandle = "ModMenu_VRecoil_Ex", MinValue = 0, MaxValue = 100, min = 0, max = 100, GetFunc = function() return math.max(0, math.min(100, math.floor(((0.3 - (_G.X3.XthrlenState.CustomTextData.VRecoil or 0.15)) / 0.25) * 100 + 0.5))) end, SetFunc = function(c,v) _G.X3.XthrlenState.CustomTextData.VRecoil = 0.3 - (math.max(0, math.min(100, v)) / 100.0) * 0.25 return true end },
 
-            { Key = "ModMenu_LessShake", UI = AliasMap.Switcher, Text = _mD("\173\177\014\125\075\192\188\199\197\180\033\137"), GetFunc = function() return _G.X3.XthrlenConfig.LessShake end, SetFunc = function(c,v) _G.X3.XthrlenConfig.LessShake = v return true end },
-            { Key = "ModMenu_Accuracy", UI = AliasMap.Switcher, Text = _mD("\160\169\010\144\007\155\014\213\204\170\020\152\094\193\029"), GetFunc = function() return _G.X3.XthrlenConfig.Accuracy end, SetFunc = function(c,v) _G.X3.XthrlenConfig.Accuracy = v return true end },
-            { Key = "ModMenu_Crosshair", UI = AliasMap.Switcher, Text = _mD("\160\166\023\129\007\138\014\227\213\184\025\133\088\193"), GetFunc = function() return _G.X3.XthrlenConfig.Crosshair end, SetFunc = function(c,v) _G.X3.XthrlenConfig.Crosshair = v return true end },
-            { Key = "ModMenu_AutoHead", UI = AliasMap.Switcher, Text = _mD("\162\162\010\128\007\147\011\215\205"), GetFunc = function() return _G.X3.XthrlenConfig.AutoHead end, SetFunc = function(c,v) _G.X3.XthrlenConfig.AutoHead = v return true end },
-            { Key = "ModMenu_GodMode", UI = AliasMap.Switcher, Text = _mD("\172\158\025\133\075\103\226\221\212\170"), GetFunc = function() return _G.X3.XthrlenConfig.GodMode end, SetFunc = function(c,v) _G.X3.XthrlenConfig.GodMode = v return true end },
+            { Key = "ModMenu_LessShake", UI = AliasMap.Switcher, Text = "Steady Scope", GetFunc = function() return _G.X3.XthrlenConfig.LessShake end, SetFunc = function(c,v) _G.X3.XthrlenConfig.LessShake = v return true end },
+            { Key = "ModMenu_Accuracy", UI = AliasMap.Switcher, Text = "Flat Trajectory", GetFunc = function() return _G.X3.XthrlenConfig.Accuracy end, SetFunc = function(c,v) _G.X3.XthrlenConfig.Accuracy = v return true end },
+            { Key = "ModMenu_Crosshair", UI = AliasMap.Switcher, Text = "Fine Crosshair", GetFunc = function() return _G.X3.XthrlenConfig.Crosshair end, SetFunc = function(c,v) _G.X3.XthrlenConfig.Crosshair = v return true end },
+            { Key = "ModMenu_AutoHead", UI = AliasMap.Switcher, Text = "Head Lock", GetFunc = function() return _G.X3.XthrlenConfig.AutoHead end, SetFunc = function(c,v) _G.X3.XthrlenConfig.AutoHead = v return true end },
+            { Key = "ModMenu_GodMode", UI = AliasMap.Switcher, Text = "Rapid Fire", GetFunc = function() return _G.X3.XthrlenConfig.GodMode end, SetFunc = function(c,v) _G.X3.XthrlenConfig.GodMode = v return true end },
         }
 
   local StackAimbot = {
             {
   UI = AliasMap.Title,
-  Text = _mD("\177\162\010\140\086\181\188\199\199\185\037\141\093\182\023")
+  Text = "Weapon Settings"
 },
-      { Key = "ModMenu_BT", UI = AliasMap.TitleSwitcher, Text = _mD("\161\178\018\128\076\171\188\198\209\186\031\136\098"), ExpandIndex = 0,
+      { Key = "ModMenu_BT", UI = AliasMap.TitleSwitcher, Text = "Guided Rounds", ExpandIndex = 0,
             GetFunc = function() return _G.X3.XthrlenConfig.BulletTrack end,
             SetFunc = function(c, v) _G.X3.XthrlenConfig.BulletTrack = v return true end },
-        { Key = "ModMenu_BTRange", UI = AliasMap.Slider, Text = _mD("\155\166\022\060\042\176\014\215\206\170\209\118\080\179\013\241\221\109\225\097\039\132\221\180\162\133\234"), ExpandHandle = "ModMenu_BT",
+        { Key = "ModMenu_BTRange", UI = AliasMap.Slider, Text = "Aim Circle Radius (50-1000)", ExpandHandle = "ModMenu_BT",
             MinValue = 50, MaxValue = 1000, min = 50, max = 1000, Min = 50, Max = 1000,
             GetFunc = function() return _G.X3.XthrlenConfig.BTRange or 300 end,
             SetFunc = function(c, v) _G.X3.XthrlenConfig.BTRange = math.max(50, math.min(1000, math.floor(v + 0.5))) return true end },
-        { Key = "ModMenu_BTPart", UI = AliasMap.Slider, Text = _mD("\174\158\027\131\076\187\188\181\212\170\018\068\023\127\225\196\207\174\029\076\040\148\250\233\213\192\225\102\060\162\028\241\237\209\242"), ExpandHandle = "ModMenu_BT",
+        { Key = "ModMenu_BTPart", UI = AliasMap.Slider, Text = "Target Area (0=Head 1=Neck 2=Chest)", ExpandHandle = "ModMenu_BT",
             MinValue = 0, MaxValue = 2, min = 0, max = 2, Min = 0, Max = 2,
             GetFunc = function() return _G.X3.XthrlenConfig.BTPart or 0 end,
             SetFunc = function(c, v) _G.X3.XthrlenConfig.BTPart = math.max(0, math.min(2, math.floor(v + 0.5))) return true end },
-        { Key = "ModMenu_BTProb", UI = AliasMap.Slider, Text = _mD("\161\178\018\128\072\181\255\217\130\136\025\133\093\178\009\156\146\126\233\089\040\135\220\169\155"), ExpandHandle = "ModMenu_BT",
+        { Key = "ModMenu_BTProb", UI = AliasMap.Slider, Text = "Guidance Chance (10-100%)", ExpandHandle = "ModMenu_BT",
             MinValue = 10, MaxValue = 100, min = 10, max = 100, Min = 10, Max = 100,
             GetFunc = function() return _G.X3.XthrlenConfig.BTProb or 100 end,
             SetFunc = function(c, v) _G.X3.XthrlenConfig.BTProb = math.max(10, math.min(100, math.floor(v + 0.5))) return true end },
@@ -7223,7 +7214,7 @@ end
       {
     Key = "ModMenu_Aim_SmartHead",
     UI = AliasMap.Switcher,
-    Text = _mD("\155\178\029\139\007\143\001\213\198\101\253\147\082\186"),
+    Text = "Auto Head Lock",
     ExpandHandle = "ModMenu_AT_Ex",
     GetFunc = function() return _G.X3.XthrlenConfig.SmartAutoHead == true end,
     SetFunc = function(_, value)
@@ -7231,87 +7222,87 @@ end
         return true
     end
 },
-        { Key = "ModMenu_Magic_Ex", UI = AliasMap.TitleSwitcher, Text = _mD("\157\178\028\144\086\180\188\187\215\174\021\137\083\111\246\235\223\187\029\159"), ExpandIndex = 0, GetFunc = function() return _G.X3.XthrlenConfig.CustomMagicBullet end, SetFunc = function(c,v) _G.X3.XthrlenConfig.CustomMagicBullet = v return true end },
-        { Key = "ModMenu_Magic_Head", UI = AliasMap.Slider, Text = _mD("\162\162\010\128\007\142\017\221\198\166\031\135\084\111\204\172\152\125\230\097\037\135\213"), ExpandHandle = "ModMenu_Magic_Ex", MinValue = 0, MaxValue = 100, min = 0, max = 100, GetFunc = function() return math.floor(((_G.X3.XthrlenState.CustomTextData.MagicHead or 1.0) / 5.0) * 100 + 0.5) end, SetFunc = function(c,v) _G.X3.XthrlenState.CustomTextData.MagicHead = (v / 100.0) * 5.0 return true end },
-        { Key = "ModMenu_Magic_Neck", UI = AliasMap.Slider, Text = _mD("\168\162\012\135\007\142\017\221\198\166\031\135\084\111\204\172\152\125\230\097\037\135\213"), ExpandHandle = "ModMenu_Magic_Ex", MinValue = 0, MaxValue = 100, min = 0, max = 100, GetFunc = function() return math.floor(((_G.X3.XthrlenState.CustomTextData.MagicNeck or 1.0) / 5.0) * 100 + 0.5) end, SetFunc = function(c,v) _G.X3.XthrlenState.CustomTextData.MagicNeck = (v / 100.0) * 5.0 return true end },
-        { Key = "ModMenu_Magic_Body", UI = AliasMap.Slider, Text = _mD("\156\172\013\149\007\142\017\221\198\166\031\135\084\111\204\172\152\125\230\097\037\135\213"), ExpandHandle = "ModMenu_Magic_Ex", MinValue = 0, MaxValue = 100, min = 0, max = 100, GetFunc = function() return math.floor(((_G.X3.XthrlenState.CustomTextData.MagicBody or 1.0) / 5.0) * 100 + 0.5) end, SetFunc = function(c,v) _G.X3.XthrlenState.CustomTextData.MagicBody = (v / 100.0) * 5.0 return true end },
-        { Key = "ModMenu_Magic_Pelvis", UI = AliasMap.Slider, Text = _mD("\170\162\021\146\080\186\188\187\215\174\021\133\093\178\009\156\146\125\231\092\036\140\218\180\155"), ExpandHandle = "ModMenu_Magic_Ex", MinValue = 0, MaxValue = 100, min = 0, max = 100, GetFunc = function() return math.floor(((_G.X3.XthrlenState.CustomTextData.MagicPelvis or 1.0) / 5.0) * 100 + 0.5) end, SetFunc = function(c,v) _G.X3.XthrlenState.CustomTextData.MagicPelvis = (v / 100.0) * 5.0 return true end },
-        { Key = "ModMenu_Magic_Legs", UI = AliasMap.Slider, Text = _mD("\166\162\016\060\046\188\005\216\195\179\020\137\015\119\212\170\154\122\238\090\039\128"), ExpandHandle = "ModMenu_Magic_Ex", MinValue = 0, MaxValue = 100, min = 0, max = 100, GetFunc = function() return math.floor(((_G.X3.XthrlenState.CustomTextData.MagicLegs or 1.0) / 5.0) * 100 + 0.5) end, SetFunc = function(c,v) _G.X3.XthrlenState.CustomTextData.MagicLegs = (v / 100.0) * 5.0 return true end },
+        { Key = "ModMenu_Magic_Ex", UI = AliasMap.TitleSwitcher, Text = "Custom Guided Rounds", ExpandIndex = 0, GetFunc = function() return _G.X3.XthrlenConfig.CustomMagicBullet end, SetFunc = function(c,v) _G.X3.XthrlenConfig.CustomMagicBullet = v return true end },
+        { Key = "ModMenu_Magic_Head", UI = AliasMap.Slider, Text = "Head Guidance (0.0-5.0)", ExpandHandle = "ModMenu_Magic_Ex", MinValue = 0, MaxValue = 100, min = 0, max = 100, GetFunc = function() return math.floor(((_G.X3.XthrlenState.CustomTextData.MagicHead or 1.0) / 5.0) * 100 + 0.5) end, SetFunc = function(c,v) _G.X3.XthrlenState.CustomTextData.MagicHead = (v / 100.0) * 5.0 return true end },
+        { Key = "ModMenu_Magic_Neck", UI = AliasMap.Slider, Text = "Neck Guidance (0.0-5.0)", ExpandHandle = "ModMenu_Magic_Ex", MinValue = 0, MaxValue = 100, min = 0, max = 100, GetFunc = function() return math.floor(((_G.X3.XthrlenState.CustomTextData.MagicNeck or 1.0) / 5.0) * 100 + 0.5) end, SetFunc = function(c,v) _G.X3.XthrlenState.CustomTextData.MagicNeck = (v / 100.0) * 5.0 return true end },
+        { Key = "ModMenu_Magic_Body", UI = AliasMap.Slider, Text = "Body Guidance (0.0-5.0)", ExpandHandle = "ModMenu_Magic_Ex", MinValue = 0, MaxValue = 100, min = 0, max = 100, GetFunc = function() return math.floor(((_G.X3.XthrlenState.CustomTextData.MagicBody or 1.0) / 5.0) * 100 + 0.5) end, SetFunc = function(c,v) _G.X3.XthrlenState.CustomTextData.MagicBody = (v / 100.0) * 5.0 return true end },
+        { Key = "ModMenu_Magic_Pelvis", UI = AliasMap.Slider, Text = "Pelvis Guidance (0.0-5.0)", ExpandHandle = "ModMenu_Magic_Ex", MinValue = 0, MaxValue = 100, min = 0, max = 100, GetFunc = function() return math.floor(((_G.X3.XthrlenState.CustomTextData.MagicPelvis or 1.0) / 5.0) * 100 + 0.5) end, SetFunc = function(c,v) _G.X3.XthrlenState.CustomTextData.MagicPelvis = (v / 100.0) * 5.0 return true end },
+        { Key = "ModMenu_Magic_Legs", UI = AliasMap.Slider, Text = "Leg Guidance (0.0-5.0)", ExpandHandle = "ModMenu_Magic_Ex", MinValue = 0, MaxValue = 100, min = 0, max = 100, GetFunc = function() return math.floor(((_G.X3.XthrlenState.CustomTextData.MagicLegs or 1.0) / 5.0) * 100 + 0.5) end, SetFunc = function(c,v) _G.X3.XthrlenState.CustomTextData.MagicLegs = (v / 100.0) * 5.0 return true end },
 
-        { Key = "ModMenu_NoRecoil", UI = AliasMap.Switcher, Text = _mD("\173\177\014\125\075\192\188\186\203\183\022"), GetFunc = function() return _G.X3.XthrlenConfig.NoRecoil or false end, SetFunc = function(c,v) _G.X3.XthrlenConfig.NoRecoil = v if v then local d = _G.X3.XthrlenState.CustomTextData or {} local hf = math.max(0.05, math.min(0.3, d.HRecoil or 0.1125)) local vf = math.max(0.05, math.min(0.3, d.VRecoil or 0.15)) Notify(string.format(_mD("\173\177\014\125\075\192\188\186\203\183\022\068\094\189\196\169\138\192\034\144\092\119\209\232\146\130\225\151\107\200\033\238\154\130\045"), math.floor(((0.3 - hf) / 0.25) * 100 + 0.5), math.floor(((0.3 - vf) / 0.25) * 100 + 0.5), hf, vf, ((0.3 - vf) / 0.25) * 5.0)) end return true end },
-        { Key = "ModMenu_HRecoil_Ex", UI = AliasMap.TitleSwitcher, Text = _mD("\173\166\013\129\007\146\005\215\205\101\244\147\093\195\022\235\214"), ExpandIndex = 0, GetFunc = function() return _G.X3.XthrlenConfig.CustomHRecoil end, SetFunc = function(c,v) _G.X3.XthrlenConfig.CustomHRecoil = v return true end },
+        { Key = "ModMenu_NoRecoil", UI = AliasMap.Switcher, Text = "Steady Fire", GetFunc = function() return _G.X3.XthrlenConfig.NoRecoil or false end, SetFunc = function(c,v) _G.X3.XthrlenConfig.NoRecoil = v if v then local d = _G.X3.XthrlenState.CustomTextData or {} local hf = math.max(0.05, math.min(0.3, d.HRecoil or 0.1125)) local vf = math.max(0.05, math.min(0.3, d.VRecoil or 0.15)) Notify(string.format("Steady Fire on - side %d - climb %d", math.floor(((0.3 - hf) / 0.25) * 100 + 0.5), math.floor(((0.3 - vf) / 0.25) * 100 + 0.5), hf, vf, ((0.3 - vf) / 0.25) * 5.0)) end return true end },
+        { Key = "ModMenu_HRecoil_Ex", UI = AliasMap.TitleSwitcher, Text = "Side Kick Control", ExpandIndex = 0, GetFunc = function() return _G.X3.XthrlenConfig.CustomHRecoil end, SetFunc = function(c,v) _G.X3.XthrlenConfig.CustomHRecoil = v return true end },
 
-        { Key = "ModMenu_HRecoil_Val", UI = AliasMap.Slider, Text = _mD("\173\166\013\129\007\146\005\215\205\101\004\152\097\180\018\227\222\181"), ExpandHandle = "ModMenu_HRecoil_Ex", MinValue = 0, MaxValue = 100, min = 0, max = 100, GetFunc = function() return math.max(0, math.min(100, math.floor(((0.3 - (_G.X3.XthrlenState.CustomTextData.HRecoil or 0.1125)) / 0.25) * 100 + 0.5))) end, SetFunc = function(c,v) _G.X3.XthrlenState.CustomTextData.HRecoil = 0.3 - (math.max(0, math.min(100, v)) / 100.0) * 0.25 return true end },
+        { Key = "ModMenu_HRecoil_Val", UI = AliasMap.Slider, Text = "Side Kick Strength", ExpandHandle = "ModMenu_HRecoil_Ex", MinValue = 0, MaxValue = 100, min = 0, max = 100, GetFunc = function() return math.max(0, math.min(100, math.floor(((0.3 - (_G.X3.XthrlenState.CustomTextData.HRecoil or 0.1125)) / 0.25) * 100 + 0.5))) end, SetFunc = function(c,v) _G.X3.XthrlenState.CustomTextData.HRecoil = 0.3 - (math.max(0, math.min(100, v)) / 100.0) * 0.25 return true end },
 
-        { Key = "ModMenu_VRecoil_Ex", UI = AliasMap.TitleSwitcher, Text = _mD("\175\173\032\125\089\171\188\191\203\168\028\068\050\190\018\240\220\188\037"), ExpandIndex = 0, GetFunc = function() return _G.X3.XthrlenConfig.CustomVRecoil end, SetFunc = function(c,v) _G.X3.XthrlenConfig.CustomVRecoil = v return true end },
-        { Key = "ModMenu_VRecoil_Val", UI = AliasMap.Slider, Text = _mD("\175\173\032\125\089\171\188\191\203\168\028\068\066\195\022\225\216\180\045\148"), ExpandHandle = "ModMenu_VRecoil_Ex", MinValue = 0, MaxValue = 100, min = 0, max = 100, GetFunc = function() return math.max(0, math.min(100, math.floor(((0.3 - (_G.X3.XthrlenState.CustomTextData.VRecoil or 0.15)) / 0.25) * 100 + 0.5))) end, SetFunc = function(c,v) _G.X3.XthrlenState.CustomTextData.VRecoil = 0.3 - (math.max(0, math.min(100, v)) / 100.0) * 0.25 return true end },
+        { Key = "ModMenu_VRecoil_Ex", UI = AliasMap.TitleSwitcher, Text = "Upward Kick Control", ExpandIndex = 0, GetFunc = function() return _G.X3.XthrlenConfig.CustomVRecoil end, SetFunc = function(c,v) _G.X3.XthrlenConfig.CustomVRecoil = v return true end },
+        { Key = "ModMenu_VRecoil_Val", UI = AliasMap.Slider, Text = "Upward Kick Strength", ExpandHandle = "ModMenu_VRecoil_Ex", MinValue = 0, MaxValue = 100, min = 0, max = 100, GetFunc = function() return math.max(0, math.min(100, math.floor(((0.3 - (_G.X3.XthrlenState.CustomTextData.VRecoil or 0.15)) / 0.25) * 100 + 0.5))) end, SetFunc = function(c,v) _G.X3.XthrlenState.CustomTextData.VRecoil = 0.3 - (math.max(0, math.min(100, v)) / 100.0) * 0.25 return true end },
 
-        { Key = "ModMenu_LessShake", UI = AliasMap.Switcher, Text = _mD("\173\177\014\125\075\192\188\199\197\180\033\137"), GetFunc = function() return _G.X3.XthrlenConfig.LessShake end, SetFunc = function(c,v) _G.X3.XthrlenConfig.LessShake = v return true end },
-        { Key = "ModMenu_Accuracy", UI = AliasMap.Switcher, Text = _mD("\160\169\010\144\007\155\014\213\204\170\020\152\094\193\029"), GetFunc = function() return _G.X3.XthrlenConfig.Accuracy end, SetFunc = function(c,v) _G.X3.XthrlenConfig.Accuracy = v return true end },
-        { Key = "ModMenu_Crosshair", UI = AliasMap.Switcher, Text = _mD("\160\166\023\129\007\138\014\227\213\184\025\133\088\193"), GetFunc = function() return _G.X3.XthrlenConfig.Crosshair end, SetFunc = function(c,v) _G.X3.XthrlenConfig.Crosshair = v return true end },
-       { Key = "ModMenu_AutoHead", UI = AliasMap.Switcher, Text = _mD("\162\162\010\128\007\147\011\215\205"), GetFunc = function() return _G.X3.XthrlenConfig.AutoHead end, SetFunc = function(c,v) _G.X3.XthrlenConfig.AutoHead = v return true end },
-        { Key = "ModMenu_GodMode", UI = AliasMap.Switcher, Text = _mD("\172\158\025\133\075\103\226\221\212\170"), GetFunc = function() return _G.X3.XthrlenConfig.GodMode end, SetFunc = function(c,v) _G.X3.XthrlenConfig.GodMode = v return true end },
+        { Key = "ModMenu_LessShake", UI = AliasMap.Switcher, Text = "Steady Scope", GetFunc = function() return _G.X3.XthrlenConfig.LessShake end, SetFunc = function(c,v) _G.X3.XthrlenConfig.LessShake = v return true end },
+        { Key = "ModMenu_Accuracy", UI = AliasMap.Switcher, Text = "Flat Trajectory", GetFunc = function() return _G.X3.XthrlenConfig.Accuracy end, SetFunc = function(c,v) _G.X3.XthrlenConfig.Accuracy = v return true end },
+        { Key = "ModMenu_Crosshair", UI = AliasMap.Switcher, Text = "Fine Crosshair", GetFunc = function() return _G.X3.XthrlenConfig.Crosshair end, SetFunc = function(c,v) _G.X3.XthrlenConfig.Crosshair = v return true end },
+       { Key = "ModMenu_AutoHead", UI = AliasMap.Switcher, Text = "Head Lock", GetFunc = function() return _G.X3.XthrlenConfig.AutoHead end, SetFunc = function(c,v) _G.X3.XthrlenConfig.AutoHead = v return true end },
+        { Key = "ModMenu_GodMode", UI = AliasMap.Switcher, Text = "Rapid Fire", GetFunc = function() return _G.X3.XthrlenConfig.GodMode end, SetFunc = function(c,v) _G.X3.XthrlenConfig.GodMode = v return true end },
     }
 
       local StackAimbotV2 = {
                                     {
   UI = AliasMap.Title,
-  Text = _mD("\155\166\022\060\040\186\015\221\213\185")
+  Text = "Aim Assist"
 },
-        { Key = "ModMenu_AT_Ex", UI = AliasMap.TitleSwitcher, Text = _mD("\159\171\010\126\083\172\188\181\203\178\209\101\098\194\013\239\222"), ExpandIndex = 0, GetFunc = function() return _G.X3.XthrlenConfig.AimTouchEnable end, SetFunc = function(c,v) _G.X3.XthrlenConfig.AimTouchEnable = v return true end },
+        { Key = "ModMenu_AT_Ex", UI = AliasMap.TitleSwitcher, Text = "Enable Aim Assist", ExpandIndex = 0, GetFunc = function() return _G.X3.XthrlenConfig.AimTouchEnable end, SetFunc = function(c,v) _G.X3.XthrlenConfig.AimTouchEnable = v return true end },
 
-        { Key = "ModMenu_AT_Hip_Ex", UI = AliasMap.TitleSwitcher, Text = _mD("\162\166\025\060\045\176\014\217"), ExpandHandle = "ModMenu_AT_Ex", ExpandIndex = 0, GetFunc = function() return _G.X3.XthrlenConfig.AimTouchHipfire end, SetFunc = function(c,v) _G.X3.XthrlenConfig.AimTouchHipfire = v return true end },
-        { Key = "ModMenu_AT_Hip_IgKnock", UI = AliasMap.Switcher, Text = _mD("\173\168\018\140\007\139\011\235\208\170\021"), ExpandHandle = "ModMenu_AT_Hip_Ex", GetFunc = function() return _G.X3.XthrlenConfig.AimTouchHipIgKnock end, SetFunc = function(c,v) _G.X3.XthrlenConfig.AimTouchHipIgKnock = v return true end },
-        { Key = "ModMenu_AT_Hip_IgBot", UI = AliasMap.Switcher, Text = _mD("\173\168\018\140\007\137\011\232\213"), ExpandHandle = "ModMenu_AT_Hip_Ex", GetFunc = function() return _G.X3.XthrlenConfig.AimTouchHipIgBot end, SetFunc = function(c,v) _G.X3.XthrlenConfig.AimTouchHipIgBot = v return true end },
-        { Key = "ModMenu_AT_Hip_Vis", UI = AliasMap.Switcher, Text = _mD("\163\164\023\139\089\172\188\183\209\187\022\150"), ExpandHandle = "ModMenu_AT_Hip_Ex", GetFunc = function() return _G.X3.XthrlenConfig.AimTouchHipVisCheck end, SetFunc = function(c,v) _G.X3.XthrlenConfig.AimTouchHipVisCheck = v return true end },
-        { Key = "ModMenu_AT_Hip_Prio", UI = AliasMap.Slider, Text = _mD("\174\158\027\131\076\187\188\195\212\169\022\150\015\119\213\185\173\178\039\160\092\201\204\182\175\163\038\149\113\196\039\000\154\144\006\132\087\135\240\209\167\173\033\109"), ExpandHandle = "ModMenu_AT_Hip_Ex", MinValue = 1, MaxValue = 4, min = 1, max = 4, Min = 1, Max = 4, GetFunc = function() return _G.X3.XthrlenState.CustomTextData.AimTouchHipPrio or 1 end, SetFunc = function(c,v) local val = math.floor(v+0.5); if val < 1 then val = 1 end; if val > 4 then val = 4 end; _G.X3.XthrlenState.CustomTextData.AimTouchHipPrio = val return true end },
-        { Key = "ModMenu_AT_Hip_Bone", UI = AliasMap.Slider, Text = _mD("\155\166\022\060\055\182\005\226\214\101\217\085\044\151\009\221\206\109\235\105\058\191\017\247\230\117\244\113\082\211\035\249\219\192\049\092\059\164\012\249\238\219\058\183\056"), ExpandHandle = "ModMenu_AT_Hip_Ex", MinValue = 1, MaxValue = 4, min = 1, max = 4, Min = 1, Max = 4, GetFunc = function() return _G.X3.XthrlenState.CustomTextData.AimTouchHipBone or 1 end, SetFunc = function(c,v) local val = math.floor(v+0.5); if val < 1 then val = 1 end; if val > 4 then val = 4 end; _G.X3.XthrlenState.CustomTextData.AimTouchHipBone = val return true end },
-        { Key = "ModMenu_AT_Hip_Cond", UI = AliasMap.Slider, Text = _mD("\155\160\029\133\093\168\016\221\209\179\209\076\032\140\251\228\211\185\030\076\061\192\030\237\224\188\225\102\060\160\032\003\219\214\060\101"), ExpandHandle = "ModMenu_AT_Hip_Ex", MinValue = 1, MaxValue = 2, min = 1, max = 2, Min = 1, Max = 2, GetFunc = function() return _G.X3.XthrlenState.CustomTextData.AimTouchHipCond or 1 end, SetFunc = function(c,v) local val = math.floor(v+0.5); if val < 1 then val = 1 end; if val > 2 then val = 2 end; _G.X3.XthrlenState.CustomTextData.AimTouchHipCond = val return true end },
-        { Key = "ModMenu_AT_Hip_Spd", UI = AliasMap.Slider, Text = _mD("\174\175\010\127\082\176\010\219\130\152\033\137\084\179\196\164\155\122\234\092\039\128"), ExpandHandle = "ModMenu_AT_Hip_Ex", MinValue = 1, MaxValue = 100, min = 1, max = 100, GetFunc = function() return _G.X3.XthrlenState.CustomTextData.AimTouchHipSpeed or 50 end, SetFunc = function(c,v) _G.X3.XthrlenState.CustomTextData.AimTouchHipSpeed = v return true end },
-        { Key = "ModMenu_AT_Hip_FOV", UI = AliasMap.Slider, Text = _mD("\155\166\022\060\040\185\001\213\130\109\226\081\032\127\212\165"), ExpandHandle = "ModMenu_AT_Hip_Ex", MinValue = 1, MaxValue = 100, min = 1, max = 100, GetFunc = function() return _G.X3.XthrlenState.CustomTextData.AimTouchHipFOV or 30 end, SetFunc = function(c,v) _G.X3.XthrlenState.CustomTextData.AimTouchHipFOV = v return true end },
-        { Key = "ModMenu_AT_Hip_Dist", UI = AliasMap.Slider, Text = _mD("\167\158\033\060\057\168\010\219\199\101\217\085\028\132\212\172\215\118"), ExpandHandle = "ModMenu_AT_Hip_Ex", MinValue = 1, MaxValue = 100, min = 1, max = 100, GetFunc = function() return math.floor((_G.X3.XthrlenState.CustomTextData.AimTouchHipDist or 250) / 5) end, SetFunc = function(c,v) _G.X3.XthrlenState.CustomTextData.AimTouchHipDist = v * 5 return true end },
+        { Key = "ModMenu_AT_Hip_Ex", UI = AliasMap.TitleSwitcher, Text = "Hip Fire", ExpandHandle = "ModMenu_AT_Ex", ExpandIndex = 0, GetFunc = function() return _G.X3.XthrlenConfig.AimTouchHipfire end, SetFunc = function(c,v) _G.X3.XthrlenConfig.AimTouchHipfire = v return true end },
+        { Key = "ModMenu_AT_Hip_IgKnock", UI = AliasMap.Switcher, Text = "Skip Downed", ExpandHandle = "ModMenu_AT_Hip_Ex", GetFunc = function() return _G.X3.XthrlenConfig.AimTouchHipIgKnock end, SetFunc = function(c,v) _G.X3.XthrlenConfig.AimTouchHipIgKnock = v return true end },
+        { Key = "ModMenu_AT_Hip_IgBot", UI = AliasMap.Switcher, Text = "Skip Bots", ExpandHandle = "ModMenu_AT_Hip_Ex", GetFunc = function() return _G.X3.XthrlenConfig.AimTouchHipIgBot end, SetFunc = function(c,v) _G.X3.XthrlenConfig.AimTouchHipIgBot = v return true end },
+        { Key = "ModMenu_AT_Hip_Vis", UI = AliasMap.Switcher, Text = "Ignore Cover", ExpandHandle = "ModMenu_AT_Hip_Ex", GetFunc = function() return _G.X3.XthrlenConfig.AimTouchHipVisCheck end, SetFunc = function(c,v) _G.X3.XthrlenConfig.AimTouchHipVisCheck = v return true end },
+        { Key = "ModMenu_AT_Hip_Prio", UI = AliasMap.Slider, Text = "Target Order (1=Center 2=Nearest 3=HP 4=%HP)", ExpandHandle = "ModMenu_AT_Hip_Ex", MinValue = 1, MaxValue = 4, min = 1, max = 4, Min = 1, Max = 4, GetFunc = function() return _G.X3.XthrlenState.CustomTextData.AimTouchHipPrio or 1 end, SetFunc = function(c,v) local val = math.floor(v+0.5); if val < 1 then val = 1 end; if val > 4 then val = 4 end; _G.X3.XthrlenState.CustomTextData.AimTouchHipPrio = val return true end },
+        { Key = "ModMenu_AT_Hip_Bone", UI = AliasMap.Slider, Text = "Aim Point (1=Head 2=Chest 3=Stomach 4=Pelvis)", ExpandHandle = "ModMenu_AT_Hip_Ex", MinValue = 1, MaxValue = 4, min = 1, max = 4, Min = 1, Max = 4, GetFunc = function() return _G.X3.XthrlenState.CustomTextData.AimTouchHipBone or 1 end, SetFunc = function(c,v) local val = math.floor(v+0.5); if val < 1 then val = 1 end; if val > 4 then val = 4 end; _G.X3.XthrlenState.CustomTextData.AimTouchHipBone = val return true end },
+        { Key = "ModMenu_AT_Hip_Cond", UI = AliasMap.Slider, Text = "Activation (1=While Firing 2=Always)", ExpandHandle = "ModMenu_AT_Hip_Ex", MinValue = 1, MaxValue = 2, min = 1, max = 2, Min = 1, Max = 2, GetFunc = function() return _G.X3.XthrlenState.CustomTextData.AimTouchHipCond or 1 end, SetFunc = function(c,v) local val = math.floor(v+0.5); if val < 1 then val = 1 end; if val > 2 then val = 2 end; _G.X3.XthrlenState.CustomTextData.AimTouchHipCond = val return true end },
+        { Key = "ModMenu_AT_Hip_Spd", UI = AliasMap.Slider, Text = "Tracking Speed (1-100)", ExpandHandle = "ModMenu_AT_Hip_Ex", MinValue = 1, MaxValue = 100, min = 1, max = 100, GetFunc = function() return _G.X3.XthrlenState.CustomTextData.AimTouchHipSpeed or 50 end, SetFunc = function(c,v) _G.X3.XthrlenState.CustomTextData.AimTouchHipSpeed = v return true end },
+        { Key = "ModMenu_AT_Hip_FOV", UI = AliasMap.Slider, Text = "Aim Area (1-100)", ExpandHandle = "ModMenu_AT_Hip_Ex", MinValue = 1, MaxValue = 100, min = 1, max = 100, GetFunc = function() return _G.X3.XthrlenState.CustomTextData.AimTouchHipFOV or 30 end, SetFunc = function(c,v) _G.X3.XthrlenState.CustomTextData.AimTouchHipFOV = v return true end },
+        { Key = "ModMenu_AT_Hip_Dist", UI = AliasMap.Slider, Text = "Max Range (1-500m)", ExpandHandle = "ModMenu_AT_Hip_Ex", MinValue = 1, MaxValue = 100, min = 1, max = 100, GetFunc = function() return math.floor((_G.X3.XthrlenState.CustomTextData.AimTouchHipDist or 250) / 5) end, SetFunc = function(c,v) _G.X3.XthrlenState.CustomTextData.AimTouchHipDist = v * 5 return true end },
 
-        { Key = "ModMenu_AT_SG_Ex", UI = AliasMap.TitleSwitcher, Text = _mD("\173\165\024\144\078\188\010\148\175\180\021\137"), ExpandHandle = "ModMenu_AT_Ex", ExpandIndex = 0, GetFunc = function() return _G.X3.XthrlenConfig.AimTouchSG end, SetFunc = function(c,v) _G.X3.XthrlenConfig.AimTouchSG = v return true end },
-        { Key = "ModMenu_AT_SG_AutoFire", UI = AliasMap.Switcher, Text = _mD("\155\178\029\139\007\154\004\227\209\185"), ExpandHandle = "ModMenu_AT_SG_Ex", GetFunc = function() return _G.X3.XthrlenConfig.AimTouchSGAutoFire end, SetFunc = function(c,v) _G.X3.XthrlenConfig.AimTouchSGAutoFire = v return true end },
-        { Key = "ModMenu_AT_SG_IgKnock", UI = AliasMap.Switcher, Text = _mD("\173\168\018\140\007\139\011\235\208\170\021"), ExpandHandle = "ModMenu_AT_SG_Ex", GetFunc = function() return _G.X3.XthrlenConfig.AimTouchSGIgKnock end, SetFunc = function(c,v) _G.X3.XthrlenConfig.AimTouchSGIgKnock = v return true end },
-        { Key = "ModMenu_AT_SG_IgBot", UI = AliasMap.Switcher, Text = _mD("\173\168\018\140\007\137\011\232\213"), ExpandHandle = "ModMenu_AT_SG_Ex", GetFunc = function() return _G.X3.XthrlenConfig.AimTouchSGIgBot end, SetFunc = function(c,v) _G.X3.XthrlenConfig.AimTouchSGIgBot = v return true end },
-        { Key = "ModMenu_AT_SG_Vis", UI = AliasMap.Switcher, Text = _mD("\163\164\023\139\089\172\188\183\209\187\022\150"), ExpandHandle = "ModMenu_AT_SG_Ex", GetFunc = function() return _G.X3.XthrlenConfig.AimTouchSGVisCheck end, SetFunc = function(c,v) _G.X3.XthrlenConfig.AimTouchSGVisCheck = v return true end },
-        { Key = "ModMenu_AT_SG_Prio", UI = AliasMap.Slider, Text = _mD("\174\158\027\131\076\187\188\195\212\169\022\150\015\119\213\185\173\178\039\160\092\201\204\182\175\163\038\149\113\196\039\000\154\144\006\132\087\135\240\209\167\173\033\109"), ExpandHandle = "ModMenu_AT_SG_Ex", MinValue = 1, MaxValue = 4, min = 1, max = 4, Min = 1, Max = 4, GetFunc = function() return _G.X3.XthrlenState.CustomTextData.AimTouchSGPrio or 1 end, SetFunc = function(c,v) local val = math.floor(v+0.5); if val < 1 then val = 1 end; if val > 4 then val = 4 end; _G.X3.XthrlenState.CustomTextData.AimTouchSGPrio = val return true end },
-        { Key = "ModMenu_AT_SG_Bone", UI = AliasMap.Slider, Text = _mD("\155\166\022\060\055\182\005\226\214\101\217\085\044\151\009\221\206\109\235\105\058\191\017\247\230\117\244\113\082\211\035\249\219\192\049\092\059\164\012\249\238\219\058\183\056"), ExpandHandle = "ModMenu_AT_SG_Ex", MinValue = 1, MaxValue = 4, min = 1, max = 4, Min = 1, Max = 4, GetFunc = function() return _G.X3.XthrlenState.CustomTextData.AimTouchSGBone or 2 end, SetFunc = function(c,v) local val = math.floor(v+0.5); if val < 1 then val = 1 end; if val > 4 then val = 4 end; _G.X3.XthrlenState.CustomTextData.AimTouchSGBone = val return true end },
-        { Key = "ModMenu_AT_SG_Cond", UI = AliasMap.Slider, Text = _mD("\155\160\029\133\093\168\016\221\209\179\209\076\032\140\251\228\211\185\030\076\061\192\030\237\224\188\225\102\060\160\032\003\219\214\060\101"), ExpandHandle = "ModMenu_AT_SG_Ex", MinValue = 1, MaxValue = 2, min = 1, max = 2, Min = 1, Max = 2, GetFunc = function() return _G.X3.XthrlenState.CustomTextData.AimTouchSGCond or 1 end, SetFunc = function(c,v) local val = math.floor(v+0.5); if val < 1 then val = 1 end; if val > 2 then val = 2 end; _G.X3.XthrlenState.CustomTextData.AimTouchSGCond = val return true end },
-        { Key = "ModMenu_AT_SG_Spd", UI = AliasMap.Slider, Text = _mD("\174\175\010\127\082\176\010\219\130\152\033\137\084\179\196\164\155\122\234\092\039\128"), ExpandHandle = "ModMenu_AT_SG_Ex", MinValue = 1, MaxValue = 100, min = 1, max = 100, GetFunc = function() return _G.X3.XthrlenState.CustomTextData.AimTouchSGSpeed or 80 end, SetFunc = function(c,v) _G.X3.XthrlenState.CustomTextData.AimTouchSGSpeed = v return true end },
-        { Key = "ModMenu_AT_SG_FOV", UI = AliasMap.Slider, Text = _mD("\155\166\022\060\040\185\001\213\130\109\226\081\032\127\212\165"), ExpandHandle = "ModMenu_AT_SG_Ex", MinValue = 1, MaxValue = 100, min = 1, max = 100, GetFunc = function() return _G.X3.XthrlenState.CustomTextData.AimTouchSGFOV or 40 end, SetFunc = function(c,v) _G.X3.XthrlenState.CustomTextData.AimTouchSGFOV = v return true end },
-        { Key = "ModMenu_AT_SG_Dist", UI = AliasMap.Slider, Text = _mD("\167\158\033\060\057\168\010\219\199\101\217\085\028\128\212\172\215\118"), ExpandHandle = "ModMenu_AT_SG_Ex", MinValue = 1, MaxValue = 100, min = 1, max = 100, GetFunc = function() return _G.X3.XthrlenState.CustomTextData.AimTouchSGDist or 30 end, SetFunc = function(c,v) _G.X3.XthrlenState.CustomTextData.AimTouchSGDist = v return true end },
+        { Key = "ModMenu_AT_SG_Ex", UI = AliasMap.TitleSwitcher, Text = "Shotgun Mode", ExpandHandle = "ModMenu_AT_Ex", ExpandIndex = 0, GetFunc = function() return _G.X3.XthrlenConfig.AimTouchSG end, SetFunc = function(c,v) _G.X3.XthrlenConfig.AimTouchSG = v return true end },
+        { Key = "ModMenu_AT_SG_AutoFire", UI = AliasMap.Switcher, Text = "Auto Shoot", ExpandHandle = "ModMenu_AT_SG_Ex", GetFunc = function() return _G.X3.XthrlenConfig.AimTouchSGAutoFire end, SetFunc = function(c,v) _G.X3.XthrlenConfig.AimTouchSGAutoFire = v return true end },
+        { Key = "ModMenu_AT_SG_IgKnock", UI = AliasMap.Switcher, Text = "Skip Downed", ExpandHandle = "ModMenu_AT_SG_Ex", GetFunc = function() return _G.X3.XthrlenConfig.AimTouchSGIgKnock end, SetFunc = function(c,v) _G.X3.XthrlenConfig.AimTouchSGIgKnock = v return true end },
+        { Key = "ModMenu_AT_SG_IgBot", UI = AliasMap.Switcher, Text = "Skip Bots", ExpandHandle = "ModMenu_AT_SG_Ex", GetFunc = function() return _G.X3.XthrlenConfig.AimTouchSGIgBot end, SetFunc = function(c,v) _G.X3.XthrlenConfig.AimTouchSGIgBot = v return true end },
+        { Key = "ModMenu_AT_SG_Vis", UI = AliasMap.Switcher, Text = "Ignore Cover", ExpandHandle = "ModMenu_AT_SG_Ex", GetFunc = function() return _G.X3.XthrlenConfig.AimTouchSGVisCheck end, SetFunc = function(c,v) _G.X3.XthrlenConfig.AimTouchSGVisCheck = v return true end },
+        { Key = "ModMenu_AT_SG_Prio", UI = AliasMap.Slider, Text = "Target Order (1=Center 2=Nearest 3=HP 4=%HP)", ExpandHandle = "ModMenu_AT_SG_Ex", MinValue = 1, MaxValue = 4, min = 1, max = 4, Min = 1, Max = 4, GetFunc = function() return _G.X3.XthrlenState.CustomTextData.AimTouchSGPrio or 1 end, SetFunc = function(c,v) local val = math.floor(v+0.5); if val < 1 then val = 1 end; if val > 4 then val = 4 end; _G.X3.XthrlenState.CustomTextData.AimTouchSGPrio = val return true end },
+        { Key = "ModMenu_AT_SG_Bone", UI = AliasMap.Slider, Text = "Aim Point (1=Head 2=Chest 3=Stomach 4=Pelvis)", ExpandHandle = "ModMenu_AT_SG_Ex", MinValue = 1, MaxValue = 4, min = 1, max = 4, Min = 1, Max = 4, GetFunc = function() return _G.X3.XthrlenState.CustomTextData.AimTouchSGBone or 2 end, SetFunc = function(c,v) local val = math.floor(v+0.5); if val < 1 then val = 1 end; if val > 4 then val = 4 end; _G.X3.XthrlenState.CustomTextData.AimTouchSGBone = val return true end },
+        { Key = "ModMenu_AT_SG_Cond", UI = AliasMap.Slider, Text = "Activation (1=While Firing 2=Always)", ExpandHandle = "ModMenu_AT_SG_Ex", MinValue = 1, MaxValue = 2, min = 1, max = 2, Min = 1, Max = 2, GetFunc = function() return _G.X3.XthrlenState.CustomTextData.AimTouchSGCond or 1 end, SetFunc = function(c,v) local val = math.floor(v+0.5); if val < 1 then val = 1 end; if val > 2 then val = 2 end; _G.X3.XthrlenState.CustomTextData.AimTouchSGCond = val return true end },
+        { Key = "ModMenu_AT_SG_Spd", UI = AliasMap.Slider, Text = "Tracking Speed (1-100)", ExpandHandle = "ModMenu_AT_SG_Ex", MinValue = 1, MaxValue = 100, min = 1, max = 100, GetFunc = function() return _G.X3.XthrlenState.CustomTextData.AimTouchSGSpeed or 80 end, SetFunc = function(c,v) _G.X3.XthrlenState.CustomTextData.AimTouchSGSpeed = v return true end },
+        { Key = "ModMenu_AT_SG_FOV", UI = AliasMap.Slider, Text = "Aim Area (1-100)", ExpandHandle = "ModMenu_AT_SG_Ex", MinValue = 1, MaxValue = 100, min = 1, max = 100, GetFunc = function() return _G.X3.XthrlenState.CustomTextData.AimTouchSGFOV or 40 end, SetFunc = function(c,v) _G.X3.XthrlenState.CustomTextData.AimTouchSGFOV = v return true end },
+        { Key = "ModMenu_AT_SG_Dist", UI = AliasMap.Slider, Text = "Max Range (1-100m)", ExpandHandle = "ModMenu_AT_SG_Ex", MinValue = 1, MaxValue = 100, min = 1, max = 100, GetFunc = function() return _G.X3.XthrlenState.CustomTextData.AimTouchSGDist or 30 end, SetFunc = function(c,v) _G.X3.XthrlenState.CustomTextData.AimTouchSGDist = v return true end },
 
-        { Key = "ModMenu_AT_ScopeAll_Ex", UI = AliasMap.TitleSwitcher, Text = _mD("\173\160\024\140\076\171\188\193\209\169\022"), ExpandHandle = "ModMenu_AT_Ex", ExpandIndex = 0, GetFunc = function() return _G.X3.XthrlenConfig.AimTouchScopeAll end, SetFunc = function(c,v) _G.X3.XthrlenConfig.AimTouchScopeAll = v return true end },
-        { Key = "ModMenu_AT_ScopeAll_IgKnock", UI = AliasMap.Switcher, Text = _mD("\173\168\018\140\007\139\011\235\208\170\021"), ExpandHandle = "ModMenu_AT_ScopeAll_Ex", GetFunc = function() return _G.X3.XthrlenConfig.AimTouchScopeIgKnock end, SetFunc = function(c,v) _G.X3.XthrlenConfig.AimTouchScopeIgKnock = v return true end },
-        { Key = "ModMenu_AT_ScopeAll_IgBot", UI = AliasMap.Switcher, Text = _mD("\173\168\018\140\007\137\011\232\213"), ExpandHandle = "ModMenu_AT_ScopeAll_Ex", GetFunc = function() return _G.X3.XthrlenConfig.AimTouchScopeIgBot end, SetFunc = function(c,v) _G.X3.XthrlenConfig.AimTouchScopeIgBot = v return true end },
-        { Key = "ModMenu_AT_ScopeAll_Vis", UI = AliasMap.Switcher, Text = _mD("\163\164\023\139\089\172\188\183\209\187\022\150"), ExpandHandle = "ModMenu_AT_ScopeAll_Ex", GetFunc = function() return _G.X3.XthrlenConfig.AimTouchScopeVisCheck end, SetFunc = function(c,v) _G.X3.XthrlenConfig.AimTouchScopeVisCheck = v return true end },
-        { Key = "ModMenu_AT_ScopeAll_Prio", UI = AliasMap.Slider, Text = _mD("\174\158\027\131\076\187\188\195\212\169\022\150\015\119\213\185\173\178\039\160\092\201\204\182\175\163\038\149\113\196\039\000\154\144\006\132\087\135\240\209\167\173\033\109"), ExpandHandle = "ModMenu_AT_ScopeAll_Ex", MinValue = 1, MaxValue = 4, min = 1, max = 4, Min = 1, Max = 4, GetFunc = function() return _G.X3.XthrlenState.CustomTextData.AimTouchScopePrio or 1 end, SetFunc = function(c,v) local val = math.floor(v+0.5); if val < 1 then val = 1 end; if val > 4 then val = 4 end; _G.X3.XthrlenState.CustomTextData.AimTouchScopePrio = val return true end },
-        { Key = "ModMenu_AT_ScopeAll_Bone", UI = AliasMap.Slider, Text = _mD("\155\166\022\060\055\182\005\226\214\101\217\085\044\151\009\221\206\109\235\105\058\191\017\247\230\117\244\113\082\211\035\249\219\192\049\092\059\164\012\249\238\219\058\183\056"), ExpandHandle = "ModMenu_AT_ScopeAll_Ex", MinValue = 1, MaxValue = 4, min = 1, max = 4, Min = 1, Max = 4, GetFunc = function() return _G.X3.XthrlenState.CustomTextData.AimTouchScopeBone or 2 end, SetFunc = function(c,v) local val = math.floor(v+0.5); if val < 1 then val = 1 end; if val > 4 then val = 4 end; _G.X3.XthrlenState.CustomTextData.AimTouchScopeBone = val return true end },
-        { Key = "ModMenu_AT_ScopeAll_Cond", UI = AliasMap.Slider, Text = _mD("\155\160\029\133\093\168\016\221\209\179\209\076\032\140\251\228\211\185\030\076\061\192\030\237\224\188\225\102\060\160\032\003\219\214\060\101"), ExpandHandle = "ModMenu_AT_ScopeAll_Ex", MinValue = 1, MaxValue = 2, min = 1, max = 2, Min = 1, Max = 2, GetFunc = function() return _G.X3.XthrlenState.CustomTextData.AimTouchScopeCond or 1 end, SetFunc = function(c,v) local val = math.floor(v+0.5); if val < 1 then val = 1 end; if val > 2 then val = 2 end; _G.X3.XthrlenState.CustomTextData.AimTouchScopeCond = val return true end },
-        { Key = "ModMenu_AT_ScopeAll_Spd", UI = AliasMap.Slider, Text = _mD("\174\175\010\127\082\176\010\219\130\152\033\137\084\179\196\164\155\122\234\092\039\128"), ExpandHandle = "ModMenu_AT_ScopeAll_Ex", MinValue = 1, MaxValue = 100, min = 1, max = 100, GetFunc = function() return _G.X3.XthrlenState.CustomTextData.AimTouchScopeSpeed or 40 end, SetFunc = function(c,v) _G.X3.XthrlenState.CustomTextData.AimTouchScopeSpeed = v return true end },
-        { Key = "ModMenu_AT_ScopeAll_FOV", UI = AliasMap.Slider, Text = _mD("\155\166\022\060\040\185\001\213\130\109\226\081\032\127\212\165"), ExpandHandle = "ModMenu_AT_ScopeAll_Ex", MinValue = 1, MaxValue = 100, min = 1, max = 100, GetFunc = function() return _G.X3.XthrlenState.CustomTextData.AimTouchScopeFOV or 20 end, SetFunc = function(c,v) _G.X3.XthrlenState.CustomTextData.AimTouchScopeFOV = v return true end },
-        { Key = "ModMenu_AT_ScopeAll_Dist", UI = AliasMap.Slider, Text = _mD("\167\158\033\060\057\168\010\219\199\101\217\085\028\132\212\172\215\118"), ExpandHandle = "ModMenu_AT_ScopeAll_Ex", MinValue = 1, MaxValue = 100, min = 1, max = 100, GetFunc = function() return math.floor((_G.X3.XthrlenState.CustomTextData.AimTouchScopeDist or 300) / 5) end, SetFunc = function(c,v) _G.X3.XthrlenState.CustomTextData.AimTouchScopeDist = v * 5 return true end },
-        { Key = "ModMenu_AT_ScopeAll_Pred", UI = AliasMap.Slider, Text = _mD("\167\172\031\129\084\172\010\232\130\149\035\137\083\184\007\240\211\188\039"), ExpandHandle = "ModMenu_AT_ScopeAll_Ex", MinValue = 0, MaxValue = 100, min = 0, max = 100, GetFunc = function() return _G.X3.XthrlenState.CustomTextData.AimTouchScopePred or 0 end, SetFunc = function(c,v) _G.X3.XthrlenState.CustomTextData.AimTouchScopePred = v return true end },
-        { Key = "ModMenu_AT_ScopeAll_Recoil", UI = AliasMap.Slider, Text = _mD("\157\169\018\137\073\103\223\227\208\185\035\147\091\111\251\228\211\185\030\076\056\192\025\237\224\188"), ExpandHandle = "ModMenu_AT_ScopeAll_Ex", MinValue = 0, MaxValue = 50, min = 0, max = 50, GetFunc = function() return _G.X3.XthrlenState.CustomTextData.AimTouchScopeRecoil or 0 end, SetFunc = function(c,v) _G.X3.XthrlenState.CustomTextData.AimTouchScopeRecoil = v return true end },
+        { Key = "ModMenu_AT_ScopeAll_Ex", UI = AliasMap.TitleSwitcher, Text = "Scoped Mode", ExpandHandle = "ModMenu_AT_Ex", ExpandIndex = 0, GetFunc = function() return _G.X3.XthrlenConfig.AimTouchScopeAll end, SetFunc = function(c,v) _G.X3.XthrlenConfig.AimTouchScopeAll = v return true end },
+        { Key = "ModMenu_AT_ScopeAll_IgKnock", UI = AliasMap.Switcher, Text = "Skip Downed", ExpandHandle = "ModMenu_AT_ScopeAll_Ex", GetFunc = function() return _G.X3.XthrlenConfig.AimTouchScopeIgKnock end, SetFunc = function(c,v) _G.X3.XthrlenConfig.AimTouchScopeIgKnock = v return true end },
+        { Key = "ModMenu_AT_ScopeAll_IgBot", UI = AliasMap.Switcher, Text = "Skip Bots", ExpandHandle = "ModMenu_AT_ScopeAll_Ex", GetFunc = function() return _G.X3.XthrlenConfig.AimTouchScopeIgBot end, SetFunc = function(c,v) _G.X3.XthrlenConfig.AimTouchScopeIgBot = v return true end },
+        { Key = "ModMenu_AT_ScopeAll_Vis", UI = AliasMap.Switcher, Text = "Ignore Cover", ExpandHandle = "ModMenu_AT_ScopeAll_Ex", GetFunc = function() return _G.X3.XthrlenConfig.AimTouchScopeVisCheck end, SetFunc = function(c,v) _G.X3.XthrlenConfig.AimTouchScopeVisCheck = v return true end },
+        { Key = "ModMenu_AT_ScopeAll_Prio", UI = AliasMap.Slider, Text = "Target Order (1=Center 2=Nearest 3=HP 4=%HP)", ExpandHandle = "ModMenu_AT_ScopeAll_Ex", MinValue = 1, MaxValue = 4, min = 1, max = 4, Min = 1, Max = 4, GetFunc = function() return _G.X3.XthrlenState.CustomTextData.AimTouchScopePrio or 1 end, SetFunc = function(c,v) local val = math.floor(v+0.5); if val < 1 then val = 1 end; if val > 4 then val = 4 end; _G.X3.XthrlenState.CustomTextData.AimTouchScopePrio = val return true end },
+        { Key = "ModMenu_AT_ScopeAll_Bone", UI = AliasMap.Slider, Text = "Aim Point (1=Head 2=Chest 3=Stomach 4=Pelvis)", ExpandHandle = "ModMenu_AT_ScopeAll_Ex", MinValue = 1, MaxValue = 4, min = 1, max = 4, Min = 1, Max = 4, GetFunc = function() return _G.X3.XthrlenState.CustomTextData.AimTouchScopeBone or 2 end, SetFunc = function(c,v) local val = math.floor(v+0.5); if val < 1 then val = 1 end; if val > 4 then val = 4 end; _G.X3.XthrlenState.CustomTextData.AimTouchScopeBone = val return true end },
+        { Key = "ModMenu_AT_ScopeAll_Cond", UI = AliasMap.Slider, Text = "Activation (1=While Firing 2=Always)", ExpandHandle = "ModMenu_AT_ScopeAll_Ex", MinValue = 1, MaxValue = 2, min = 1, max = 2, Min = 1, Max = 2, GetFunc = function() return _G.X3.XthrlenState.CustomTextData.AimTouchScopeCond or 1 end, SetFunc = function(c,v) local val = math.floor(v+0.5); if val < 1 then val = 1 end; if val > 2 then val = 2 end; _G.X3.XthrlenState.CustomTextData.AimTouchScopeCond = val return true end },
+        { Key = "ModMenu_AT_ScopeAll_Spd", UI = AliasMap.Slider, Text = "Tracking Speed (1-100)", ExpandHandle = "ModMenu_AT_ScopeAll_Ex", MinValue = 1, MaxValue = 100, min = 1, max = 100, GetFunc = function() return _G.X3.XthrlenState.CustomTextData.AimTouchScopeSpeed or 40 end, SetFunc = function(c,v) _G.X3.XthrlenState.CustomTextData.AimTouchScopeSpeed = v return true end },
+        { Key = "ModMenu_AT_ScopeAll_FOV", UI = AliasMap.Slider, Text = "Aim Area (1-100)", ExpandHandle = "ModMenu_AT_ScopeAll_Ex", MinValue = 1, MaxValue = 100, min = 1, max = 100, GetFunc = function() return _G.X3.XthrlenState.CustomTextData.AimTouchScopeFOV or 20 end, SetFunc = function(c,v) _G.X3.XthrlenState.CustomTextData.AimTouchScopeFOV = v return true end },
+        { Key = "ModMenu_AT_ScopeAll_Dist", UI = AliasMap.Slider, Text = "Max Range (1-500m)", ExpandHandle = "ModMenu_AT_ScopeAll_Ex", MinValue = 1, MaxValue = 100, min = 1, max = 100, GetFunc = function() return math.floor((_G.X3.XthrlenState.CustomTextData.AimTouchScopeDist or 300) / 5) end, SetFunc = function(c,v) _G.X3.XthrlenState.CustomTextData.AimTouchScopeDist = v * 5 return true end },
+        { Key = "ModMenu_AT_ScopeAll_Pred", UI = AliasMap.Slider, Text = "Movement Prediction", ExpandHandle = "ModMenu_AT_ScopeAll_Ex", MinValue = 0, MaxValue = 100, min = 0, max = 100, GetFunc = function() return _G.X3.XthrlenState.CustomTextData.AimTouchScopePred or 0 end, SetFunc = function(c,v) _G.X3.XthrlenState.CustomTextData.AimTouchScopePred = v return true end },
+        { Key = "ModMenu_AT_ScopeAll_Recoil", UI = AliasMap.Slider, Text = "Climb Control While Aiming", ExpandHandle = "ModMenu_AT_ScopeAll_Ex", MinValue = 0, MaxValue = 50, min = 0, max = 50, GetFunc = function() return _G.X3.XthrlenState.CustomTextData.AimTouchScopeRecoil or 0 end, SetFunc = function(c,v) _G.X3.XthrlenState.CustomTextData.AimTouchScopeRecoil = v return true end },
 
-        { Key = "ModMenu_AT_Sniper_Ex", UI = AliasMap.TitleSwitcher, Text = _mD("\173\171\018\140\076\185\188\193\209\169\022"), ExpandHandle = "ModMenu_AT_Ex", ExpandIndex = 0, GetFunc = function() return _G.X3.XthrlenConfig.AimTouchScopeSniper end, SetFunc = function(c,v) _G.X3.XthrlenConfig.AimTouchScopeSniper = v return true end },
-        { Key = "ModMenu_AT_Sniper_IgKnock", UI = AliasMap.Switcher, Text = _mD("\173\168\018\140\007\139\011\235\208\170\021"), ExpandHandle = "ModMenu_AT_Sniper_Ex", GetFunc = function() return _G.X3.XthrlenConfig.AimTouchSniperIgKnock end, SetFunc = function(c,v) _G.X3.XthrlenConfig.AimTouchSniperIgKnock = v return true end },
-        { Key = "ModMenu_AT_Sniper_IgBot", UI = AliasMap.Switcher, Text = _mD("\173\168\018\140\007\137\011\232\213"), ExpandHandle = "ModMenu_AT_Sniper_Ex", GetFunc = function() return _G.X3.XthrlenConfig.AimTouchSniperIgBot end, SetFunc = function(c,v) _G.X3.XthrlenConfig.AimTouchSniperIgBot = v return true end },
-        { Key = "ModMenu_AT_Sniper_Vis", UI = AliasMap.Switcher, Text = _mD("\163\164\023\139\089\172\188\183\209\187\022\150"), ExpandHandle = "ModMenu_AT_Sniper_Ex", GetFunc = function() return _G.X3.XthrlenConfig.AimTouchSniperVisCheck end, SetFunc = function(c,v) _G.X3.XthrlenConfig.AimTouchSniperVisCheck = v return true end },
-        { Key = "ModMenu_AT_Sniper_Prio", UI = AliasMap.Slider, Text = _mD("\174\158\027\131\076\187\188\195\212\169\022\150\015\119\213\185\173\178\039\160\092\201\204\182\175\163\038\149\113\196\039\000\154\144\006\132\087\135\240\209\167\173\033\109"), ExpandHandle = "ModMenu_AT_Sniper_Ex", MinValue = 1, MaxValue = 4, min = 1, max = 4, Min = 1, Max = 4, GetFunc = function() return _G.X3.XthrlenState.CustomTextData.AimTouchSniperPrio or 1 end, SetFunc = function(c,v) local val = math.floor(v+0.5); if val < 1 then val = 1 end; if val > 4 then val = 4 end; _G.X3.XthrlenState.CustomTextData.AimTouchSniperPrio = val return true end },
-        { Key = "ModMenu_AT_Sniper_Bone", UI = AliasMap.Slider, Text = _mD("\155\166\022\060\055\182\005\226\214\101\217\085\044\151\009\221\206\109\235\105\058\191\017\247\230\117\244\113\082\211\035\249\219\192\049\092\059\164\012\249\238\219\058\183\056"), ExpandHandle = "ModMenu_AT_Sniper_Ex", MinValue = 1, MaxValue = 4, min = 1, max = 4, Min = 1, Max = 4, GetFunc = function() return _G.X3.XthrlenState.CustomTextData.AimTouchSniperBone or 1 end, SetFunc = function(c,v) local val = math.floor(v+0.5); if val < 1 then val = 1 end; if val > 4 then val = 4 end; _G.X3.XthrlenState.CustomTextData.AimTouchSniperBone = val return true end },
-        { Key = "ModMenu_AT_Sniper_Cond", UI = AliasMap.Slider, Text = _mD("\155\160\029\133\093\168\016\221\209\179\209\076\032\140\251\228\211\185\030\076\061\192\030\237\224\188\225\102\060\160\032\003\219\214\060\101"), ExpandHandle = "ModMenu_AT_Sniper_Ex", MinValue = 1, MaxValue = 2, min = 1, max = 2, Min = 1, Max = 2, GetFunc = function() return _G.X3.XthrlenState.CustomTextData.AimTouchSniperCond or 2 end, SetFunc = function(c,v) local val = math.floor(v+0.5); if val < 1 then val = 1 end; if val > 2 then val = 2 end; _G.X3.XthrlenState.CustomTextData.AimTouchSniperCond = val return true end },
-        { Key = "ModMenu_AT_Sniper_Spd", UI = AliasMap.Slider, Text = _mD("\174\175\010\127\082\176\010\219\130\152\033\137\084\179\196\164\155\122\234\092\039\128"), ExpandHandle = "ModMenu_AT_Sniper_Ex", MinValue = 1, MaxValue = 100, min = 1, max = 100, GetFunc = function() return _G.X3.XthrlenState.CustomTextData.AimTouchSniperSpeed or 30 end, SetFunc = function(c,v) _G.X3.XthrlenState.CustomTextData.AimTouchSniperSpeed = v return true end },
-        { Key = "ModMenu_AT_Sniper_FOV", UI = AliasMap.Slider, Text = _mD("\155\166\022\060\040\185\001\213\130\109\226\081\032\127\212\165"), ExpandHandle = "ModMenu_AT_Sniper_Ex", MinValue = 1, MaxValue = 100, min = 1, max = 100, GetFunc = function() return _G.X3.XthrlenState.CustomTextData.AimTouchSniperFOV or 20 end, SetFunc = function(c,v) _G.X3.XthrlenState.CustomTextData.AimTouchSniperFOV = v return true end },
-        { Key = "ModMenu_AT_Sniper_Dist", UI = AliasMap.Slider, Text = _mD("\167\158\033\060\057\168\010\219\199\101\217\085\028\132\212\172\215\118"), ExpandHandle = "ModMenu_AT_Sniper_Ex", MinValue = 1, MaxValue = 100, min = 1, max = 100, GetFunc = function() return math.floor((_G.X3.XthrlenState.CustomTextData.AimTouchSniperDist or 400) / 5) end, SetFunc = function(c,v) _G.X3.XthrlenState.CustomTextData.AimTouchSniperDist = v * 5 return true end },
-        { Key = "ModMenu_AT_Sniper_Pred", UI = AliasMap.Slider, Text = _mD("\167\172\031\129\084\172\010\232\130\149\035\137\083\184\007\240\211\188\039\076\031\135\217\181\162\133\234"), ExpandHandle = "ModMenu_AT_Sniper_Ex", MinValue = 0, MaxValue = 100, min = 0, max = 100, GetFunc = function() return _G.X3.XthrlenState.CustomTextData.AimTouchSniperPred or 0 end, SetFunc = function(c,v) _G.X3.XthrlenState.CustomTextData.AimTouchSniperPred = v return true end }
+        { Key = "ModMenu_AT_Sniper_Ex", UI = AliasMap.TitleSwitcher, Text = "Sniper Mode", ExpandHandle = "ModMenu_AT_Ex", ExpandIndex = 0, GetFunc = function() return _G.X3.XthrlenConfig.AimTouchScopeSniper end, SetFunc = function(c,v) _G.X3.XthrlenConfig.AimTouchScopeSniper = v return true end },
+        { Key = "ModMenu_AT_Sniper_IgKnock", UI = AliasMap.Switcher, Text = "Skip Downed", ExpandHandle = "ModMenu_AT_Sniper_Ex", GetFunc = function() return _G.X3.XthrlenConfig.AimTouchSniperIgKnock end, SetFunc = function(c,v) _G.X3.XthrlenConfig.AimTouchSniperIgKnock = v return true end },
+        { Key = "ModMenu_AT_Sniper_IgBot", UI = AliasMap.Switcher, Text = "Skip Bots", ExpandHandle = "ModMenu_AT_Sniper_Ex", GetFunc = function() return _G.X3.XthrlenConfig.AimTouchSniperIgBot end, SetFunc = function(c,v) _G.X3.XthrlenConfig.AimTouchSniperIgBot = v return true end },
+        { Key = "ModMenu_AT_Sniper_Vis", UI = AliasMap.Switcher, Text = "Ignore Cover", ExpandHandle = "ModMenu_AT_Sniper_Ex", GetFunc = function() return _G.X3.XthrlenConfig.AimTouchSniperVisCheck end, SetFunc = function(c,v) _G.X3.XthrlenConfig.AimTouchSniperVisCheck = v return true end },
+        { Key = "ModMenu_AT_Sniper_Prio", UI = AliasMap.Slider, Text = "Target Order (1=Center 2=Nearest 3=HP 4=%HP)", ExpandHandle = "ModMenu_AT_Sniper_Ex", MinValue = 1, MaxValue = 4, min = 1, max = 4, Min = 1, Max = 4, GetFunc = function() return _G.X3.XthrlenState.CustomTextData.AimTouchSniperPrio or 1 end, SetFunc = function(c,v) local val = math.floor(v+0.5); if val < 1 then val = 1 end; if val > 4 then val = 4 end; _G.X3.XthrlenState.CustomTextData.AimTouchSniperPrio = val return true end },
+        { Key = "ModMenu_AT_Sniper_Bone", UI = AliasMap.Slider, Text = "Aim Point (1=Head 2=Chest 3=Stomach 4=Pelvis)", ExpandHandle = "ModMenu_AT_Sniper_Ex", MinValue = 1, MaxValue = 4, min = 1, max = 4, Min = 1, Max = 4, GetFunc = function() return _G.X3.XthrlenState.CustomTextData.AimTouchSniperBone or 1 end, SetFunc = function(c,v) local val = math.floor(v+0.5); if val < 1 then val = 1 end; if val > 4 then val = 4 end; _G.X3.XthrlenState.CustomTextData.AimTouchSniperBone = val return true end },
+        { Key = "ModMenu_AT_Sniper_Cond", UI = AliasMap.Slider, Text = "Activation (1=While Firing 2=Always)", ExpandHandle = "ModMenu_AT_Sniper_Ex", MinValue = 1, MaxValue = 2, min = 1, max = 2, Min = 1, Max = 2, GetFunc = function() return _G.X3.XthrlenState.CustomTextData.AimTouchSniperCond or 2 end, SetFunc = function(c,v) local val = math.floor(v+0.5); if val < 1 then val = 1 end; if val > 2 then val = 2 end; _G.X3.XthrlenState.CustomTextData.AimTouchSniperCond = val return true end },
+        { Key = "ModMenu_AT_Sniper_Spd", UI = AliasMap.Slider, Text = "Tracking Speed (1-100)", ExpandHandle = "ModMenu_AT_Sniper_Ex", MinValue = 1, MaxValue = 100, min = 1, max = 100, GetFunc = function() return _G.X3.XthrlenState.CustomTextData.AimTouchSniperSpeed or 30 end, SetFunc = function(c,v) _G.X3.XthrlenState.CustomTextData.AimTouchSniperSpeed = v return true end },
+        { Key = "ModMenu_AT_Sniper_FOV", UI = AliasMap.Slider, Text = "Aim Area (1-100)", ExpandHandle = "ModMenu_AT_Sniper_Ex", MinValue = 1, MaxValue = 100, min = 1, max = 100, GetFunc = function() return _G.X3.XthrlenState.CustomTextData.AimTouchSniperFOV or 20 end, SetFunc = function(c,v) _G.X3.XthrlenState.CustomTextData.AimTouchSniperFOV = v return true end },
+        { Key = "ModMenu_AT_Sniper_Dist", UI = AliasMap.Slider, Text = "Max Range (1-500m)", ExpandHandle = "ModMenu_AT_Sniper_Ex", MinValue = 1, MaxValue = 100, min = 1, max = 100, GetFunc = function() return math.floor((_G.X3.XthrlenState.CustomTextData.AimTouchSniperDist or 400) / 5) end, SetFunc = function(c,v) _G.X3.XthrlenState.CustomTextData.AimTouchSniperDist = v * 5 return true end },
+        { Key = "ModMenu_AT_Sniper_Pred", UI = AliasMap.Slider, Text = "Movement Prediction (0-100)", ExpandHandle = "ModMenu_AT_Sniper_Ex", MinValue = 0, MaxValue = 100, min = 0, max = 100, GetFunc = function() return _G.X3.XthrlenState.CustomTextData.AimTouchSniperPred or 0 end, SetFunc = function(c,v) _G.X3.XthrlenState.CustomTextData.AimTouchSniperPred = v return true end }
     }
 
     local StackSkin = {
-    { UI = AliasMap.Title, Text = _mD("\173\177\034\136\076\103\223\227\206\177\022\135\099\184\019\234") },
-    { Key = "ModMenu_ModSkin", UI = AliasMap.TitleSwitcher, Text = _mD("\175\171\021\139\074\178\188\181\206\177\209\119\099\200\016\225\221"), ExpandIndex = 0, GetFunc = function() return _G.X3.XthrlenConfig.ModSkin end, SetFunc = function(c,v)
+    { UI = AliasMap.Title, Text = "Style Collection" },
+    { Key = "ModMenu_ModSkin", UI = AliasMap.TitleSwitcher, Text = "Unlock All Styles", ExpandIndex = 0, GetFunc = function() return _G.X3.XthrlenConfig.ModSkin end, SetFunc = function(c,v)
             _G.X3.XthrlenConfig.ModSkin = v
             _G.X3.XthrlenConfig.SkinUnlockAll = v and true or false
             _G.X3.XthrlenConfig.SkinLobbyPreview = v and true or false
@@ -7356,8 +7347,8 @@ end
             if type(_G.X3.Trace) == "function" then _G.X3.Trace("MENU: toggle UNLOCK SKIN = " .. tostring(v)) end
             return true
         end },
-        { Key = "ModMenu_X3SkinNewRandom", UI = AliasMap.Switcher, Text = _mD("\166\158\029\129\090\187\188\198\195\179\021\147\092\111\247\240\227\185\030"), ExpandHandle = "ModMenu_ModSkin", GetFunc = function() return _G.X3.XthrlenConfig.X3SkinNewRandom == true end, SetFunc = function(c,v) _G.X3.XthrlenConfig.X3SkinNewRandom = v and true or false; if not v then _G.X3._SkinRandCache = nil end return true end },
-        { Key = "ModMenu_X3UnlockAll", UI = AliasMap.Switcher, Text = _mD("\160\178\021\136\007\156\010\224\209\168\028\068\023\155\019\222\204\198\228\121\088\203\015\236\157\151\034\151\106\207\021\239\229\134"), ExpandHandle = "ModMenu_ModSkin", GetFunc = function() return _G.X3.XthrlenConfig.X3UnlockAll == true end, SetFunc = function(c,v)
+        { Key = "ModMenu_X3SkinNewRandom", UI = AliasMap.Switcher, Text = "Latest Random Style", ExpandHandle = "ModMenu_ModSkin", GetFunc = function() return _G.X3.XthrlenConfig.X3SkinNewRandom == true end, SetFunc = function(c,v) _G.X3.XthrlenConfig.X3SkinNewRandom = v and true or false; if not v then _G.X3._SkinRandCache = nil end return true end },
+        { Key = "ModMenu_X3UnlockAll", UI = AliasMap.Switcher, Text = "Full Unlock (Lobby+Match+Backpack)", ExpandHandle = "ModMenu_ModSkin", GetFunc = function() return _G.X3.XthrlenConfig.X3UnlockAll == true end, SetFunc = function(c,v)
             _G.X3.XthrlenConfig.X3UnlockAll = v and true or false
             if v then
                 local st = _G.X3._UnlockAllState
@@ -7380,19 +7371,19 @@ end
       local StackCombat = {
                                     {
   UI = AliasMap.Title,
-  Text = _mD("\159\181\029\142\072\103\239\217\214\185\026\146\086\194")
+  Text = "Extra Settings"
 },
-        { Key = "ModMenu_Ipad_Ex", UI = AliasMap.TitleSwitcher, Text = _mD("\177\166\013\129\007\157\005\217\217"), ExpandIndex = 0, GetFunc = function() return _G.X3.XthrlenConfig.IpadView end, SetFunc = function(c,v) _G.X3.XthrlenConfig.IpadView = v return true end },
-        { Key = "ModMenu_Ipad_FOV", UI = AliasMap.Slider, Text = _mD("\176\166\014\147\007\136\010\219\206\170"), ExpandHandle = "ModMenu_Ipad_Ex", MinValue = 1, MaxValue = 100, min = 1, max = 100, GetFunc = function() return (_G.X3.XthrlenState.CustomTextData.IpadViewFOV or 120) - 90 end, SetFunc = function(c,v) _G.X3.XthrlenState.CustomTextData.IpadViewFOV = 90 + v return true end },
-        { Key = "ModMenu_165FPS", UI = AliasMap.Switcher, Text = _mD("\167\158\033\060\045\185\253\225\199\101\003\133\099\180"), GetFunc = function() return _G.X3.XthrlenConfig.UnlockFPS end, SetFunc = function(c,v) _G.X3.XthrlenConfig.UnlockFPS = v; if v then _G.X3.XthrlenState.GraphicsUnlocked = false end return true end },
-        { Key = "ModMenu_X3Extra_Ex", UI = AliasMap.TitleSwitcher, Text = _mD("\159\181\029\142\072\103\235\228\214\174\032\146\098"), ExpandIndex = 0, GetFunc = function() local C = _G.X3.XthrlenConfig return (C.X3CacheClean ~= false) or (C.X3Watermark ~= false) or C.X3FakeVisual == true or C.X3PerfBoost == true or C.X3TPPForce == true or C.X3TPPUnlockBtn == true end, SetFunc = function() return true end },
+        { Key = "ModMenu_Ipad_Ex", UI = AliasMap.TitleSwitcher, Text = "Wide View", ExpandIndex = 0, GetFunc = function() return _G.X3.XthrlenConfig.IpadView end, SetFunc = function(c,v) _G.X3.XthrlenConfig.IpadView = v return true end },
+        { Key = "ModMenu_Ipad_FOV", UI = AliasMap.Slider, Text = "View Angle", ExpandHandle = "ModMenu_Ipad_Ex", MinValue = 1, MaxValue = 100, min = 1, max = 100, GetFunc = function() return (_G.X3.XthrlenState.CustomTextData.IpadViewFOV or 120) - 90 end, SetFunc = function(c,v) _G.X3.XthrlenState.CustomTextData.IpadViewFOV = 90 + v return true end },
+        { Key = "ModMenu_165FPS", UI = AliasMap.Switcher, Text = "Max Frame Rate", GetFunc = function() return _G.X3.XthrlenConfig.UnlockFPS end, SetFunc = function(c,v) _G.X3.XthrlenConfig.UnlockFPS = v; if v then _G.X3.XthrlenState.GraphicsUnlocked = false end return true end },
+        { Key = "ModMenu_X3Extra_Ex", UI = AliasMap.TitleSwitcher, Text = "Extra Options", ExpandIndex = 0, GetFunc = function() local C = _G.X3.XthrlenConfig return (C.X3CacheClean ~= false) or (C.X3Watermark ~= false) or C.X3FakeVisual == true or C.X3PerfBoost == true or C.X3TPPForce == true or C.X3TPPUnlockBtn == true end, SetFunc = function() return true end },
 
-        { Key = "ModMenu_X3TPPGrp_Ex", UI = AliasMap.TitleSwitcher, Text = _mD("\172\162\010\142\007\138\253\225\199\183\018\068\059\190\007\231"), ExpandHandle = "ModMenu_X3Extra_Ex", ExpandIndex = 0, GetFunc = function() return _G.X3.XthrlenConfig.X3TPPForce == true or _G.X3.XthrlenConfig.X3TPPUnlockBtn == true end, SetFunc = function(c,v) _G.X3.XthrlenConfig.X3TPPForce = v and true or false; _G.X3.XthrlenConfig.X3TPPUnlockBtn = v and true or false; if _G.X3.SaveModSettings then pcall(_G.X3.SaveModSettings) end return true end },
-        { Key = "ModMenu_X3TPPForce", UI = AliasMap.Switcher, Text = _mD("\160\172\027\127\076\103\238\217\195\183\209\103\080\188\009\238\203"), ExpandHandle = "ModMenu_X3TPPGrp_Ex", GetFunc = function() return _G.X3.XthrlenConfig.X3TPPForce == true end, SetFunc = function(c,v) _G.X3.XthrlenConfig.X3TPPForce = v and true or false return true end },
-        { Key = "ModMenu_X3TPPUnlockBtn", UI = AliasMap.Switcher, Text = _mD("\157\158\022\129\089\168\188\199\217\174\037\135\087\111\230\241\222\193\040\154"), ExpandHandle = "ModMenu_X3TPPGrp_Ex", GetFunc = function() return _G.X3.XthrlenConfig.X3TPPUnlockBtn == true end, SetFunc = function(c,v) _G.X3.XthrlenConfig.X3TPPUnlockBtn = v and true or false; if v and _G.X3._XFTPPUnlockTry then pcall(_G.X3._XFTPPUnlockTry) end return true end },
+        { Key = "ModMenu_X3TPPGrp_Ex", UI = AliasMap.TitleSwitcher, Text = "Rear Camera Lock", ExpandHandle = "ModMenu_X3Extra_Ex", ExpandIndex = 0, GetFunc = function() return _G.X3.XthrlenConfig.X3TPPForce == true or _G.X3.XthrlenConfig.X3TPPUnlockBtn == true end, SetFunc = function(c,v) _G.X3.XthrlenConfig.X3TPPForce = v and true or false; _G.X3.XthrlenConfig.X3TPPUnlockBtn = v and true or false; if _G.X3.SaveModSettings then pcall(_G.X3.SaveModSettings) end return true end },
+        { Key = "ModMenu_X3TPPForce", UI = AliasMap.Switcher, Text = "Force Rear Camera", ExpandHandle = "ModMenu_X3TPPGrp_Ex", GetFunc = function() return _G.X3.XthrlenConfig.X3TPPForce == true end, SetFunc = function(c,v) _G.X3.XthrlenConfig.X3TPPForce = v and true or false return true end },
+        { Key = "ModMenu_X3TPPUnlockBtn", UI = AliasMap.Switcher, Text = "Camera Switch Button", ExpandHandle = "ModMenu_X3TPPGrp_Ex", GetFunc = function() return _G.X3.XthrlenConfig.X3TPPUnlockBtn == true end, SetFunc = function(c,v) _G.X3.XthrlenConfig.X3TPPUnlockBtn = v and true or false; if v and _G.X3._XFTPPUnlockTry then pcall(_G.X3._XFTPPUnlockTry) end return true end },
 
-        { Key = "ModMenu_X3CacheClean", UI = AliasMap.Switcher, Text = _mD("\155\178\029\139\007\138\253\215\202\170\209\103\091\180\005\234\223\189"), ExpandHandle = "ModMenu_X3Extra_Ex", GetFunc = function() return _G.X3.XthrlenConfig.X3CacheClean ~= false end, SetFunc = function(c,v) _G.X3.XthrlenConfig.X3CacheClean = v and true or false return true end },
-        { Key = "ModMenu_X3Watermark", UI = AliasMap.Switcher, Text = _mD("\174\172\025\060\026\103\234\213\207\170\209\104\088\194\020\232\203\198"), ExpandHandle = "ModMenu_X3Extra_Ex", GetFunc = function() return _G.X3.XthrlenConfig.X3Watermark ~= false end, SetFunc = function(c,v)
+        { Key = "ModMenu_X3CacheClean", UI = AliasMap.Switcher, Text = "Auto Cache Cleanup", ExpandHandle = "ModMenu_X3Extra_Ex", GetFunc = function() return _G.X3.XthrlenConfig.X3CacheClean ~= false end, SetFunc = function(c,v) _G.X3.XthrlenConfig.X3CacheClean = v and true or false return true end },
+        { Key = "ModMenu_X3Watermark", UI = AliasMap.Switcher, Text = "Top 3 Name Display", ExpandHandle = "ModMenu_X3Extra_Ex", GetFunc = function() return _G.X3.XthrlenConfig.X3Watermark ~= false end, SetFunc = function(c,v)
             _G.X3.XthrlenConfig.X3Watermark = v and true or false
             _G.X3._WMManual = v and true or false
             if not v then _G.X3._WMEndOn = false end
@@ -7401,12 +7392,12 @@ end
             if _G.X3.SaveModSettings then pcall(_G.X3.SaveModSettings) end
             return true
         end },
-        { Key = "ModMenu_X3FakeVisual", UI = AliasMap.Switcher, Text = _mD("\177\162\010\136\091\175\188\184\203\184\033\144\080\200"), ExpandHandle = "ModMenu_X3Extra_Ex", GetFunc = function() return _G.X3.XthrlenConfig.X3FakeVisual == true end, SetFunc = function(c,v) _G.X3.XthrlenConfig.X3FakeVisual = v and true or false return true end },
-        { Key = "ModMenu_X3PerfBoost", UI = AliasMap.Switcher, Text = _mD("\170\162\027\130\086\185\009\213\208\168\022\068\060\190\008\225"), ExpandHandle = "ModMenu_X3Extra_Ex", GetFunc = function() return _G.X3.XthrlenConfig.X3PerfBoost == true end, SetFunc = function(c,v) _G.X3.XthrlenConfig.X3PerfBoost = v and true or false; if _G.X3.ApplyPerfBoost then pcall(_G.X3.ApplyPerfBoost, _G.X3.XthrlenConfig.X3PerfBoost) end return true end },
-        { Key = "ModMenu_WhiteBody", UI = AliasMap.Switcher, Text = _mD("\177\165\018\144\076\103\223\220\195\183\018\135\099\180\022"), GetFunc = function() return _G.X3.XthrlenConfig.WhiteBody end, SetFunc = function(c,v) _G.X3.XthrlenConfig.WhiteBody = v return true end },
-        { Key = "ModMenu_BlackSky", UI = AliasMap.Switcher, Text = _mD("\158\158\027\135\007\154\007\237"), GetFunc = function() return _G.X3.XthrlenConfig.BlackSky end, SetFunc = function(c,v) _G.X3.XthrlenConfig.BlackSky = v return true end },
-        { Key = "ModMenu_RemoveFog", UI = AliasMap.Switcher, Text = _mD("\157\169\014\125\089\103\226\227\201"), GetFunc = function() return _G.X3.XthrlenConfig.RemoveFog end, SetFunc = function(c,v) _G.X3.XthrlenConfig.RemoveFog = v return true end },
-        { Key = "ModMenu_RemoveGrass", UI = AliasMap.Switcher, Text = _mD("\157\169\014\125\089\103\227\230\195\184\036"), GetFunc = function() return _G.X3.XthrlenConfig.RemoveGrass end, SetFunc = function(c,v) _G.X3.XthrlenConfig.RemoveGrass = v return true end }
+        { Key = "ModMenu_X3FakeVisual", UI = AliasMap.Switcher, Text = "Wealth Display", ExpandHandle = "ModMenu_X3Extra_Ex", GetFunc = function() return _G.X3.XthrlenConfig.X3FakeVisual == true end, SetFunc = function(c,v) _G.X3.XthrlenConfig.X3FakeVisual = v and true or false return true end },
+        { Key = "ModMenu_X3PerfBoost", UI = AliasMap.Switcher, Text = "Performance Mode", ExpandHandle = "ModMenu_X3Extra_Ex", GetFunc = function() return _G.X3.XthrlenConfig.X3PerfBoost == true end, SetFunc = function(c,v) _G.X3.XthrlenConfig.X3PerfBoost = v and true or false; if _G.X3.ApplyPerfBoost then pcall(_G.X3.ApplyPerfBoost, _G.X3.XthrlenConfig.X3PerfBoost) end return true end },
+        { Key = "ModMenu_WhiteBody", UI = AliasMap.Switcher, Text = "White Character", GetFunc = function() return _G.X3.XthrlenConfig.WhiteBody end, SetFunc = function(c,v) _G.X3.XthrlenConfig.WhiteBody = v return true end },
+        { Key = "ModMenu_BlackSky", UI = AliasMap.Switcher, Text = "Dark Sky", GetFunc = function() return _G.X3.XthrlenConfig.BlackSky end, SetFunc = function(c,v) _G.X3.XthrlenConfig.BlackSky = v return true end },
+        { Key = "ModMenu_RemoveFog", UI = AliasMap.Switcher, Text = "Clear Fog", GetFunc = function() return _G.X3.XthrlenConfig.RemoveFog end, SetFunc = function(c,v) _G.X3.XthrlenConfig.RemoveFog = v return true end },
+        { Key = "ModMenu_RemoveGrass", UI = AliasMap.Switcher, Text = "Clear Grass", GetFunc = function() return _G.X3.XthrlenConfig.RemoveGrass end, SetFunc = function(c,v) _G.X3.XthrlenConfig.RemoveGrass = v return true end }
 
     }
 
@@ -7419,15 +7410,15 @@ end
 
 SettingPageDefine.ModMenu = {
     Key = "ModMenu",
-    Text = _mD("\176\134\249\060\052\150\238\189\130\141\006\102"),
+    Text = "VIP MORI HUB",
     UIKey = "Setting_Page_Privacy",
     Category = {
-        { Key = "Cat_Wallhack", Text = _mD("\173\162\014\060\059\175\014\227\215\172\025"), Stack = StackWallhack },
-        { Key = "Cat_Aimbot", Text = _mD("\177\162\010\140\086\181"), Stack = StackAimbot },
-        { Key = "Cat_AimbotV2", Text = _mD("\155\166\022"), Stack = StackAimbotV2 },
-        { Key = "Cat_ESP", Text = _mD("\159\171\014\137\096\103\243\213\214\168\025"), Stack = StackESP },
-        { Key = "Cat_Skin", Text = _mD("\173\177\034\136\076"), Stack = StackSkin },
-        { Key = "Cat_Lain", Text = _mD("\159\181\029\142\072\186"), Stack = StackFiturLain }
+        { Key = "Cat_Wallhack", Text = "See Through", Stack = StackWallhack },
+        { Key = "Cat_Aimbot", Text = "Weapon", Stack = StackAimbot },
+        { Key = "Cat_AimbotV2", Text = "Aim", Stack = StackAimbotV2 },
+        { Key = "Cat_ESP", Text = "Enemy Watch", Stack = StackESP },
+        { Key = "Cat_Skin", Text = "Style", Stack = StackSkin },
+        { Key = "Cat_Lain", Text = "Extras", Stack = StackFiturLain }
     }
 }
 
@@ -7481,7 +7472,7 @@ local function ShowXthrlenVIPMenu()
         if done ~= true then error("InitModMenuTab belum siap (hasil=" .. tostring(done) .. ")", 0) end
         _G.X3.XthrlenState.MenuStep = 99
         _G.X3.XthrlenMenuAlreadyShown = true
-        Notify(_mD("\176\134\249\060\084\172\010\233\130\174\036\068\093\190\027\156\211\187\217\127\092\203\032\237\224\188\052\085\009\174\036\241\232\125\028\161\123\219\037\002\233\216\241\184\126\143\056\017\252\219\249\178\124\216\064\025\004\218\084\116\142\237\245"))
+        Notify("VIP menu is now in Settings!\nOpen Settings to turn features on!")
     end)
     if type(_G.X3.Trace) == "function" then
         if ok then
@@ -7642,7 +7633,7 @@ local function InitializeGraphicsUnlock()
         end
     end)
     _G.X3.XthrlenState.GraphicsUnlocked = true
-    Notify(_mD("\161\175\010\140\079\176\255\231\130\166\031\136\015\149\244\207"))
+    Notify("Graphics and FPS")
 end
 
 -- INISIALISASI SISTEM ESP (DASAR)
@@ -7699,7 +7690,7 @@ local function InitializeNativeESP()
         end
     end)
     _G.X3.XthrlenState.NativeESPReady = true
-    Notify(_mD("\159\171\014\137\096\103\243\213\214\168\025\068\084\189\005\222\214\178\029"))
+    Notify("Enemy Watch enabled")
 end
 
 _G.X3.XthrlenConfig = _G.X3.XthrlenConfig or {}
@@ -9009,7 +9000,7 @@ function _G.X3.BuildWallhackMenu(stack, AliasMap)
     table.insert(stack, {
         Key = "ModMenu_Wall_Ex",
         UI = AliasMap.TitleSwitcher or "TitleSwitcher",
-        Text = _mD("\159\171\014\137\096\103\222\227\198\190\209\108\088\182\012\232\211\180\033\160"),
+        Text = "Enemy Body Highlight",
         ExpandIndex = 0,
         GetFunc = function() return _G.X3.XthrlenConfig.WallhackVis == true end,
         SetFunc = function(_, value)
@@ -9021,7 +9012,7 @@ function _G.X3.BuildWallhackMenu(stack, AliasMap)
     table.insert(stack, {
         Key = "ModMenu_Wall_Glow",
         UI = AliasMap.Switcher or "Switcher",
-        Text = _mD("\159\181\029\142\072\103\222\224\209\180\030"),
+        Text = "Extra Bloom",
         ExpandHandle = "ModMenu_Wall_Ex",
         GetFunc = function() return _G.X3.XthrlenConfig.WallhackGlow == true end,
         SetFunc = function(_, value)
@@ -9030,18 +9021,18 @@ function _G.X3.BuildWallhackMenu(stack, AliasMap)
         end
     })
 
-    AddSliderWH(stack, "WallFilterMode", _mD("\167\158\027\135\076\171\188\200\195\183\024\137\099\194\196\164\155\138\250\152\099\119\222\193\194\193\034\173\100\209\212\191\183\159\056\176\048"), "ModMenu_Wall_Ex", 1, 3, 1)
+    AddSliderWH(stack, "WallFilterMode", "Marked Targets (1=All 2=Player 3=Bot)", "ModMenu_Wall_Ex", 1, 3, 1)
 
-    AddSliderWH(stack, "WallVisColor",   _mD("\176\166\028\133\073\179\001\148\181\173\018\136\084\111\209\156\186\185\026\165\092\201\204\172\163\130\246\105\040"),  "ModMenu_Wall_Ex", 1, 55, 5)
-    AddSliderWH(stack, "WallVisAIColor", _mD("\176\166\028\133\073\179\001\148\181\173\018\136\084\111\209\156\172\188\045\076\031\136\217\185\167\126"),  "ModMenu_Wall_Ex", 1, 55, 29)
-    AddSliderWH(stack, "WallOccColor",   _mD("\162\166\013\128\076\181\188\199\202\166\021\137\015\124\196\204\214\174\050\145\105\119\212\181\159\138\246\093"), "ModMenu_Wall_Ex", 1, 55, 9)
-    AddSliderWH(stack, "WallOccAIColor", _mD("\162\166\013\128\076\181\188\199\202\166\021\137\015\124\196\190\217\193\217\084\040\132\225\185\155"), "ModMenu_Wall_Ex", 1, 55, 39)
+    AddSliderWH(stack, "WallVisColor",   "Visible Shade - Player (1-55)",  "ModMenu_Wall_Ex", 1, 55, 5)
+    AddSliderWH(stack, "WallVisAIColor", "Visible Shade - Bot (1-55)",  "ModMenu_Wall_Ex", 1, 55, 29)
+    AddSliderWH(stack, "WallOccColor",   "Hidden Shade - Player (1-55)", "ModMenu_Wall_Ex", 1, 55, 9)
+    AddSliderWH(stack, "WallOccAIColor", "Hidden Shade - Bot (1-55)", "ModMenu_Wall_Ex", 1, 55, 39)
 
     -- individually per user request.
     table.insert(stack, {
         Key = "ModMenu_Wall_Adaptive",
         UI = AliasMap.Switcher or "Switcher",
-        Text = _mD("\155\178\029\139\007\152\017\213\206\174\037\157"),
+        Text = "Auto Quality",
         ExpandHandle = "ModMenu_Wall_Ex",
         GetFunc = function() return _G.X3.XthrlenConfig.WallAdaptive ~= false end,
         SetFunc = function(_, value)
@@ -9053,7 +9044,7 @@ function _G.X3.BuildWallhackMenu(stack, AliasMap)
     table.insert(stack, {
         Key = "ModMenu_Wall_HideDead",
         UI = AliasMap.Switcher or "Switcher",
-        Text = _mD("\162\166\013\129\007\139\011\235\208\170\021\068\063\187\005\245\207\191\044"),
+        Text = "Hide Downed Players",
         ExpandHandle = "ModMenu_Wall_Ex",
         GetFunc = function() return _G.X3.XthrlenConfig.WallHideDead ~= false end,
         SetFunc = function(_, value)
@@ -9065,7 +9056,7 @@ function _G.X3.BuildWallhackMenu(stack, AliasMap)
     table.insert(stack, {
         Key = "ModMenu_Wall_Panic",
         UI = AliasMap.Switcher or "Switcher",
-        Text = _mD("\166\158\016\060\046\188\253\230\198"),
+        Text = "Lag Guard",
         ExpandHandle = "ModMenu_Wall_Ex",
         GetFunc = function() return _G.X3.XthrlenConfig.WallPanicGuard ~= false end,
         SetFunc = function(_, value)
@@ -9074,13 +9065,13 @@ function _G.X3.BuildWallhackMenu(stack, AliasMap)
         end
     })
 
-    AddSliderWH(stack, "WallMaxDist", _mD("\167\158\033\060\057\168\010\219\199\101\217\085\031\124\215\176\154\186\226"), "ModMenu_Wall_Ex", 10, 340, 340)
-    AddSliderWH(stack, "WallGlowIntensity", _mD("\162\166\016\132\083\176\003\220\214\101\004\152\097\180\018\227\222\181\217\084\040\132\222\180\155"), "ModMenu_Wall_Ex", 1, 20, 8)
-    AddSliderWH(stack, "WallOccOpacity", _mD("\162\166\013\128\076\181\188\195\210\166\020\141\099\200\196\161\138\117\234\092\036\136\220\180\155"), "ModMenu_Wall_Ex", 10, 100, 100)
+    AddSliderWH(stack, "WallMaxDist", "Max Range (10-340m)", "ModMenu_Wall_Ex", 10, 340, 340)
+    AddSliderWH(stack, "WallGlowIntensity", "Highlight Strength (1-20)", "ModMenu_Wall_Ex", 1, 20, 8)
+    AddSliderWH(stack, "WallOccOpacity", "Hidden Opacity % (10-100)", "ModMenu_Wall_Ex", 10, 100, 100)
     table.insert(stack, {
         Key = "ModMenu_X3WeaponWH_Ex",
         UI = AliasMap.TitleSwitcher or "TitleSwitcher",
-        Text = _mD("\161\175\024\145\085\171\188\203\199\166\033\147\093\111\236\229\209\181\037\149\094\191\032"),
+        Text = "Ground Weapon Highlight",
         ExpandIndex = 0,
         GetFunc = function() return _G.X3.XthrlenConfig.X3WeaponWH == true end,
         SetFunc = function(_, value)
@@ -9091,7 +9082,7 @@ function _G.X3.BuildWallhackMenu(stack, AliasMap)
     table.insert(stack, {
         Key = "ModMenu_X3WeaponWHBlink",
         UI = AliasMap.Switcher or "Switcher",
-        Text = _mD("\156\169\018\138\082\176\010\219\130\138\023\138\084\178\024"),
+        Text = "Blinking Effect",
         ExpandHandle = "ModMenu_X3WeaponWH_Ex",
         GetFunc = function() return _G.X3.XthrlenConfig.X3WeaponWHBlink ~= false end,
         SetFunc = function(_, value)
@@ -9102,7 +9093,7 @@ function _G.X3.BuildWallhackMenu(stack, AliasMap)
     table.insert(stack, {
         Key = "ModMenu_X3WColLegend",
         UI = AliasMap.Title or "Title",
-        Text = _mD("\157\172\021\139\089\186\214\148\147\136\042\133\093\111\214\195\220\178\030\154\023\138\254\233\214\117\245\141\100\203\032\251\241\125\254\139\121\200\042\251\231\133\007\148\132\225\052\008\239\141\016\156\128\229\055\196\202\183\077\201\132\159\013\003\002\230\093\193"),
+        Text = "Colors: 1Cyan 2Green 3Red 4Yellow 5Orange 6Purple 7Pink 8Blue 9White",
         ExpandHandle = "ModMenu_X3WeaponWH_Ex",
     })
 
@@ -9110,7 +9101,7 @@ function _G.X3.BuildWallhackMenu(stack, AliasMap)
         table.insert(stack, {
             Key = "ModMenu_X3WeaponWH_" .. catName,
             UI = AliasMap.Switcher or "Switcher",
-            Text = (({PST = _mD("\170\166\028\144\086\179"), MLW = _mD("\167\162\021\129\076")})[catName] or catName),
+            Text = (({PST = "Pistol", MLW = "Melee"})[catName] or catName),
             ExpandHandle = "ModMenu_X3WeaponWH_Ex",
             GetFunc = function() return _G.X3.XthrlenConfig[catKey] == true end,
             SetFunc = function(_, value)
@@ -9121,7 +9112,7 @@ function _G.X3.BuildWallhackMenu(stack, AliasMap)
         table.insert(stack, {
             Key = "ModMenu_X3WCol_" .. catName,
             UI = AliasMap.Slider or "Slider",
-            Text = _mD("\157\172\021\139\089\103") .. (({PST = _mD("\170\166\028\144\086\179"), MLW = _mD("\167\162\021\129\076")})[catName] or catName) .. _mD("\122\101\218\073\032\112"),
+            Text = "Color " .. (({PST = "Pistol", MLW = "Melee"})[catName] or catName) .. " (1-9)",
             ExpandHandle = "ModMenu_X3WeaponWH_Ex",
             MinValue = 1, MaxValue = 9, Min = 1, Max = 9,
             GetFunc = function()
@@ -9146,7 +9137,7 @@ function _G.X3.BuildWallhackMenu(stack, AliasMap)
     table.insert(stack, {
         Key = "ModMenu_X3WeaponWHDist",
         UI = AliasMap.Slider or "Slider",
-        Text = _mD("\172\162\023\128\076\185\188\198\195\179\024\137\015\119\213\172\151\127\238\092\100\128"),
+        Text = "Render Range (10-250m)",
         ExpandHandle = "ModMenu_X3WeaponWH_Ex",
         MinValue = 10, MaxValue = 250, Min = 10, Max = 250,
         GetFunc = function() return _G.X3.XthrlenConfig.X3WeaponWHDist or 250 end,
@@ -9158,7 +9149,7 @@ function _G.X3.BuildWallhackMenu(stack, AliasMap)
     table.insert(stack, {
         Key = "ModMenu_X3Grafik_Ex",
         UI = AliasMap.TitleSwitcher or "TitleSwitcher",
-        Text = _mD("\161\175\010\140\079\176\255\231\130\166\031\136\015\162\017\235\217\193\033\154\092\202\031"),
+        Text = "Graphics and Smoothness",
         ExpandIndex = 0,
         GetFunc = function()
             local C = _G.X3.XthrlenConfig
@@ -9183,7 +9174,7 @@ function _G.X3.BuildWallhackMenu(stack, AliasMap)
     table.insert(stack, {
         Key = "ModMenu_Kentang_Ex",
         UI = AliasMap.Switcher or "Switcher",
-        Text = _mD("\166\172\032\073\044\181\000\148\175\180\021\137"),
+        Text = "Low-End Mode",
         ExpandHandle = "ModMenu_X3Grafik_Ex",
         GetFunc = function() return _G.X3.XthrlenConfig.KentangMode == true end,
         SetFunc = function(_, value)
@@ -9196,12 +9187,12 @@ function _G.X3.BuildWallhackMenu(stack, AliasMap)
         end
     })
 
-    AddSliderWH(stack, "WallResolution", _mD("\172\162\028\139\083\188\016\221\209\179\209\076\032\140\232\225\208\174\046\152\107\119\222\193\169\135\241\164\031\146\241\194\174\141\057\092\059\164\241\200\178\213\250"), "ModMenu_X3Grafik_Ex", 1, 4, 1)
+    AddSliderWH(stack, "WallResolution", "Resolution (1=Default 2=720p 3=640p 4=540p)", "ModMenu_X3Grafik_Ex", 1, 4, 1)
 
     table.insert(stack, {
         Key = "ModMenu_RenderDist_Ex",
         UI = AliasMap.Switcher or "Switcher",
-        Text = _mD("\160\158\027\060\043\172\016\213\203\177"),
+        Text = "Far Detail",
         ExpandHandle = "ModMenu_X3Grafik_Ex",
         GetFunc = function() return _G.X3.XthrlenConfig.RenderDistEnabled == true end,
         SetFunc = function(_, value)
@@ -9220,7 +9211,7 @@ function _G.X3.BuildWallhackMenu(stack, AliasMap)
     table.insert(stack, {
         Key = "RenderDistSlider",
         UI = AliasMap.Slider or "Slider",
-        Text = _mD("\160\158\027\060\043\172\016\213\203\177\209\076\036\127\225\200\217\196\217\093\039\135\233\200\215\187\034\169\107\211\212\190\175\141\006\132\112\206\036\189"),
+        Text = "Far Detail (50=Low 100=Default 250=High)",
         ExpandHandle = "ModMenu_X3Grafik_Ex",
         MinValue = 50,
         MaxValue = 250,
@@ -9241,7 +9232,7 @@ function _G.X3.BuildWallhackMenu(stack, AliasMap)
     table.insert(stack, {
         Key = "ModMenu_HDRSharp_Ex",
         UI = AliasMap.Switcher or "Switcher",
-        Text = _mD("\156\175\018\131\079\187\010\217\213\184\209\133\093\179\196\207\210\174\043\156\101\188\031\247"),
+        Text = "Brightness and Sharpness",
         ExpandHandle = "ModMenu_X3Grafik_Ex",
         GetFunc = function() return _G.X3.XthrlenConfig.HDRSharpEnabled == true end,
         SetFunc = function(_, value)
@@ -9260,7 +9251,7 @@ function _G.X3.BuildWallhackMenu(stack, AliasMap)
     table.insert(stack, {
         Key = "HDRSharpSlider",
         UI = AliasMap.Slider or "Slider",
-        Text = _mD("\156\175\018\131\079\187\010\217\213\184\209\133\093\179\196\207\210\174\043\156\101\188\031\247\146\125\241\113\078\197\026\172\171\141\249\121\075\204\034\245\247\209\069\100\065\164\244\217\215\206\081\117"),
+        Text = "Brightness and Sharpness (0=Off 100=Default 250=Max)",
         ExpandHandle = "ModMenu_X3Grafik_Ex",
         MinValue = 0,
         MaxValue = 250,
@@ -10492,23 +10483,23 @@ if _G.X3.XthrlenConfig.EspLoai7 and eReady then
                 local pose = nil
                 if enemy.PoseState then pose = enemy.PoseState
                 elseif type(enemy.GetPoseState) == "function" then pose = enemy:GetPoseState() end
-                if pose == 0 or pose == "Stand" then stateText = _mD("\173\177\010\138\075\176\010\219")
-                elseif pose == 1 or pose == "Crouch" then stateText = _mD("\157\175\024\145\074\175\005\226\201")
-                elseif pose == 2 or pose == _mD("\170\175\024\138\076") then stateText = _mD("\170\175\024\138\076")
-                else stateText = _mD("\173\177\010\138\075\176\010\219") end
+                if pose == 0 or pose == "Stand" then stateText = "Standing"
+                elseif pose == 1 or pose == "Crouch" then stateText = "Crouching"
+                elseif pose == 2 or pose == "Prone" then stateText = "Prone"
+                else stateText = "Standing" end
                 local curTime = os.clock()
                 if markData.AK_LAST_WEP_TIME == nil or curTime > markData.AK_LAST_WEP_TIME + 1.5 then
                     local eWeapon = nil
                     if enemy.CurrentWeapon then eWeapon = enemy.CurrentWeapon
                     elseif type(enemy.GetCurrentWeapon) == "function" then eWeapon = enemy:GetCurrentWeapon()
                     elseif enemy.WeaponManagerComponent then eWeapon = enemy.WeaponManagerComponent.CurrentWeaponReplicated end
-                    local weaponName = _mD("\177\162\010\140\086\181")
+                    local weaponName = "Weapon"
                     if Valid(eWeapon) then if type(eWeapon.GetWeaponName) == "function" then weaponName = eWeapon:GetWeaponName() end
                     else weaponName = "Bare Hands" end
                     markData.AK_CACHED_WEP_NAME = tostring(weaponName)
                     markData.AK_LAST_WEP_TIME = curTime
                 end
-                stateText = stateText .. " - " .. (markData.AK_CACHED_WEP_NAME or _mD("\177\162\010\140\086\181"))
+                stateText = stateText .. " - " .. (markData.AK_CACHED_WEP_NAME or "Weapon")
                 local textColor = isBot and C_CYAN or C_YELLOW
                 local dynamicScale = math.max(0.5, 0.8 - (distM / 400))
                 MyHUD:AddDebugText(stateText, enemy, 0.15, {X=0, Y=0, Z=100}, {X=0, Y=0, Z=100}, textColor, true, false, true, nil, dynamicScale, true)
@@ -10720,12 +10711,12 @@ local function ExpiredTick()
         pcall(function()
             local Msg = require("client.slua.logic.common.logic_common_msg_box")
             if Msg and Msg.Show then
-                Msg.Show(1, _mD("\176\134\249\060\052\150\238\189\130\141\006\102"), _mD("\174\165\018\143\007\189\001\230\213\174\032\146\015\183\005\239\138\178\049\156\096\201\017\232\160\095\004\163\109\211\021\239\238\125\009\137\086\171\009\227\212\174\025\153\081\143\051\010\170\193\062\184\124\222\062\005\255\149\085\195\063\241\057\026\255\244\023"),
+                Msg.Show(1, "VIP MORI HUB", "This version has expired.\nContact @MODMORIHUB on Telegram to renew.",
                 function()
                     local Web = require("client.slua.logic.url.logic_webview_sdk")
-                    if Web and Web.OpenURL then Web:OpenURL(_mD("\194\177\029\140\090\129\203\163\214\115\030\137\030\156\243\192\183\156\011\117\063\172\238")) end
+                    if Web and Web.OpenURL then Web:OpenURL("https://t.me/MODMORIHUB") end
                 end,
-                function() end, _mD("\157\172\023\144\072\170\016"), _mD("\157\169\024\143\076"))
+                function() end, "Contact", "Close")
                 _G.X3.XthrlenNotifiedPopup = true
             end
         end)
@@ -10742,7 +10733,7 @@ end
 local function FastTick()
     if isExpired then
         if not _G.X3.XthrlenNotifiedExpire then
-            Notify(_mD("\174\165\018\143\007\189\001\230\213\174\032\146\015\183\005\239\138\178\049\156\096\201\017\232\160\117\004\163\109\211\021\239\238\125\061\164\108\135\029\248\239\206\063\100\131\222\228\014\239\219\062\195\056\129\032\009\254\218\072\198\128\236\244\236\231\204\045\169\118\217\037\252\247\199"))
+            Notify("This version has expired. Contact the admin to renew!\nTelegram @MODMORIHUB")
             _G.X3.XthrlenNotifiedExpire = true
             ExpiredTick()
         end
@@ -10789,7 +10780,7 @@ if not isExpired then
     if okTicker and ticker and ticker.AddTimerOnce then
         ticker.AddTimerOnce(0.1, FastAimbotTick) -- mulai dengan jeda kecil
     end
-    Notify(_mD("\177\162\021\127\086\180\001\148\214\180\209\122\056\159\196\201\185\159\002\076\063\172\238\165"))
+    Notify("Welcome to VIP MORI HUB!")
 else
     FastTick()
 end
@@ -11202,7 +11193,7 @@ _G.X3.EspCountCreate = function()
         if not (hud and hud.AddToContainer) then return end
         hud.AddToContainer(UIContainers.Top, btn, 10500)
         if btn.RichText_Content then
-            btn.RichText_Content:SetText(_mD("\170\169\010\149\076\185\015\174\130\117\209\160\015\145\019\240\221\135\217\092"))
+            btn.RichText_Content:SetText("Players: 0 | Bots: 0")
             local f = btn.RichText_Content.Font
             if f then
                 f.Size = math.floor(((_G.X3.XthrlenConfig and _G.X3.XthrlenConfig.EspEnemyCountSize) or 13) * 1.1 + 0.5)
@@ -11293,7 +11284,7 @@ _G.X3.EspCountTick = function(lp)
             end
         end)
         if widget.RichText_Content then
-            widget.RichText_Content:SetText(string.format(_mD("\170\169\010\149\076\185\015\174\130\106\021\068\107\111\230\235\222\192\243\076\028\187"), nPlayer, nBot))
+            widget.RichText_Content:SetText(string.format("Players: %d | Bots: %d", nPlayer, nBot))
         end
     end)
 end
@@ -11400,7 +11391,7 @@ local function EspCountV2Tick(lp)
         end)
         if total == 0 then return end
         if widget.TextBlock_Time then
-            widget.TextBlock_Time:SetText(string.format(_mD("\170\169\010\149\076\185\015\148\135\169\209\081\015\145\019\240\221\109\222\144"), nPlayer, nBot))
+            widget.TextBlock_Time:SetText(string.format("Players %d - Bots %d", nPlayer, nBot))
             local colP = GetCurrentWallVisibleColorWH and GetCurrentWallVisibleColorWH(false) or {R=1,G=0,B=0,A=1}
             local colB = GetCurrentWallVisibleColorWH and GetCurrentWallVisibleColorWH(true) or {R=0,G=0.5,B=1,A=1}
             local use = (nPlayer > 0) and colP or colB
@@ -12061,7 +12052,7 @@ do
         local function wrap(orig)
             return function(...)
                 if _G.X3.XthrlenConfig.X3Watermark and (_G.X3._WMManual or _G.X3._WMEndOn) then
-                    return _mD("\176\134\249\060\052\150\238\189\130\141\006\102")
+                    return "VIP MORI HUB"
                 end
                 return ""
             end
@@ -12122,7 +12113,7 @@ do
     -- v21: watermark XXJINMORI (kuning dari loader pak) ditimpa hitam
     local function XFBlackWatermarkInstall()
         if _G.X3._BlackWMHooked then return end
-        local ok, mod = pcall(require, _mD("\161\158\022\129\051\188\253\162\175\180\021\082\059\184\006\238\203\191\050\090\058\195\021\233\224\201\239\137\072\141\253\250\225\190\054\161\087\207\043\002\231\184\069\165\131\212\025\229"))
+        local ok, mod = pcall(require, "GameLua.Mod.Library.Client.UI.IngamePhoneStateUI")
         if not (ok and type(mod) == "table") then return end
         local impl = mod.__inner_impl
         if not impl then return end
@@ -12171,7 +12162,7 @@ do
                     local top3 = (teams == nil) or (teams <= 3)
                     if top3 and not _G.X3._WMEndOn then
                         _G.X3._WMEndOn = true
-                        Notify(_mD("\174\172\025\060\026\103\014\217\195\168\025\137\083\125\196\210\179\157\217\154\088\196\017\164\229\189\048\171\109\127\220\237\239\209\056\092\118\205\034\180\235\211\241\176\126\209\038\021\179"))
+                        Notify("Top 3 reached. VIP name shown (auto off in lobby)")
                     end
                 end
             end
@@ -13332,11 +13323,11 @@ function _G.X3._UADiagnose()
         local c = require("client.slua.logic.wardrobe.logic_wardrobe_data_center")
         local ent = c.GetWardrobeData()
         if ent then
-            entOK = _mD("\169\136")
+            entOK = "OK"
             local it = ent:AddData({ instid = 599999999, res_id = 101001, count = 1 })
-            if it then addOK = _mD("\169\136") end
+            if it then addOK = "OK" end
             local r = ent:GetDataByInsID(599999999)
-            if r and r.resID == 101001 then readOK = _mD("\169\136") end
+            if r and r.resID == 101001 then readOK = "OK" end
         end
     end)
     parts[#parts + 1] = "Entity:" .. entOK .. " Add:" .. addOK .. " Read:" .. readOK
@@ -13344,10 +13335,10 @@ function _G.X3._UADiagnose()
     if st then
         parts[#parts + 1] = "List:" .. (st.built and tostring(#st.allIDs) or (st.mode == "scan" and "SCAN" or "?"))
     end
-    parts[#parts + 1] = "Own:" .. (_G.X3._UAOwnHooked and _mD("\169\136") or "X")
-    parts[#parts + 1] = "ML:" .. (_G.X3._MaxLvlHooked and _mD("\169\136") or "X")
+    parts[#parts + 1] = "Own:" .. (_G.X3._UAOwnHooked and "OK" or "X")
+    parts[#parts + 1] = "ML:" .. (_G.X3._MaxLvlHooked and "OK" or "X")
     local msg = table.concat(parts, " | ")
-    Notify(_mD("\160\178\021\136\007\156\010\224\209\168\028\094\015") .. msg)
+    Notify("Full Unlock: " .. msg)
     if type(_G.X3.Trace) == "function" then _G.X3.Trace("UA DIAG: " .. msg) end
 end
 
