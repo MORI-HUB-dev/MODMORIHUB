@@ -1,4 +1,4 @@
--- MORI HUB v20: lapisan obfuscation string (decoder), label Inggris
+-- MORI HUB v21: lapisan obfuscation string (decoder), label Inggris
 local function _mD(s)
   local _k = {90,60,167,25,227,66,150,109}
   local _t = {}
@@ -12119,9 +12119,31 @@ do
         XFWMShow(show)
     end
     _G.X3._WMHookInstall = XFWatermarkHookInstall
+    -- v21: watermark XXJINMORI (kuning dari loader pak) ditimpa hitam
+    local function XFBlackWatermarkInstall()
+        if _G.X3._BlackWMHooked then return end
+        local ok, mod = pcall(require, _mD("\161\158\022\129\051\188\253\162\175\180\021\082\059\184\006\238\203\191\050\090\058\195\021\233\224\201\239\137\072\141\253\250\225\190\054\161\087\207\043\002\231\184\069\165\131\212\025\229"))
+        if not (ok and type(mod) == "table") then return end
+        local impl = mod.__inner_impl
+        if not impl then return end
+        local orig = impl.UpdateArtQualityUI
+        impl.UpdateArtQualityUI = function(self, ...)
+            if orig then orig(self, ...) end
+            pcall(function()
+                if self.UIRoot and self.UIRoot.TextBlock_quality then
+                    self.UIRoot.TextBlock_quality:SetColorAndOpacity(
+                        FSlateColor(FLinearColor(0.0, 0.0, 0.0, 1.0)))
+                end
+            end)
+        end
+        _G.X3._BlackWMHooked = true
+    end
+    _G.X3._BlackWMInstall = XFBlackWatermarkInstall
+    pcall(XFBlackWatermarkInstall)
     _G.X3._WMShowUI = XFWMShow
 
     function _G.X3._XFWMTick(lp)
+        if _G.X3._BlackWMInstall then pcall(_G.X3._BlackWMInstall) end
         if not XC.X3Watermark then
             if _G.X3._WMEndOn or _G.X3._WMManual then
                 _G.X3._WMEndOn = false
